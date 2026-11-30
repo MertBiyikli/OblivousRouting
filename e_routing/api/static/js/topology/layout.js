@@ -120,6 +120,239 @@ function selectTopologyLinks(links) {
     };
 }
 
+function styleTopologyEdge(line, edge, {failed = false, modified = false} = {}) {
+    const utilization = edge.utilization;
+
+    const measured = Number.isFinite(utilization) && utilization >= 0;
+
+    const utilizationColor = !measured ? '#c8c5ca' : utilization > 2 ? '#ba1a1a' : utilization > 1 ? '#c58a25' : '#8d959b';
+
+    const neutralColor = failed || modified ? '#47464a' : '#c8c5ca';
+
+    line.classList.add('studio-physical-edge');
+
+    line.dataset.capacityModified = String(modified);
+    line.dataset.failed = String(failed);
+
+    line.style.setProperty('--studio-utilization-color', failed ? '#47464a' : utilizationColor);
+
+    line.style.stroke = `var(--studio-edge-paint, ${neutralColor})`;
+
+    line.style.strokeWidth = failed || modified ? '2.4' : '1.3';
+
+    line.style.strokeOpacity = '1';
+
+    line.style.strokeDasharray = failed ? '6 4' : 'none';
+
+    line.style.vectorEffect = 'non-scaling-stroke';
+}
+
+function topologyReferenceOnlyLinks(links, failedEdgeId) {
+    return links
+        .filter(link => link.edge_id !== failedEdgeId)
+        .map(link => ({
+            ...link, utilization: NaN, load: null, topology_unmeasured: true
+        }));
+}
+
+/**
+ * Deterministic color for a directed commodity pair.
+ */
+function topologyCommodityColor(source, target) {
+    const key = `${source}:${target}`;
+
+    let hash = 2166136261;
+
+    for (const char of key) {
+        hash = Math.imul(
+            hash ^ char.charCodeAt(0),
+            16777619
+        );
+    }
+
+    const hue = (hash >>> 0) % 360;
+
+    return `hsl(${hue}, 65%, 45%)`;
+}
+
+
+/**
+ * Index explicitly modified commodities by vertex.
+ */
+function topologyCommodityEndpoints(workspace) {
+    const endpoints = new Map();
+
+    const overrides =
+        workspace?.commodity_overrides || [];
+
+    for (const override of overrides) {
+        const source = Number(override.source);
+        const target = Number(override.target);
+        const factor = Number(override.factor);
+
+        if (
+            !Number.isSafeInteger(source) ||
+            !Number.isSafeInteger(target) ||
+            source < 0 ||
+            target < 0 ||
+            source === target ||
+            !Number.isFinite(factor) ||
+            factor <= 0 ||
+            factor === 1
+        ) {
+            continue;
+        }
+
+        const commodity = {
+            source,
+            target,
+            factor,
+            color: topologyCommodityColor(source, target)
+        };
+
+        for (const vertex of [source, target]) {
+            if (!endpoints.has(vertex)) {
+                endpoints.set(vertex, []);
+            }
+
+            endpoints.get(vertex).push(commodity);
+        }
+    }
+
+    return endpoints;
+}
+
+/**
+ * Limit square dimensions according to local
+ * vertex spacing.
+ *
+ * Calculated once per graph rendering.
+ */
+function topologyNodeSizeLimits(positions, nominalSize) {
+    const entries = [...positions.entries()]
+        .sort((a, b) => a[1].x - b[1].x);
+
+    const limits = new Map();
+
+    const separation = 0.65;
+    const searchDistance = nominalSize / separation;
+
+    for (let i = 0; i < entries.length; i++) {
+        const [id, point] = entries[i];
+
+        let nearest = Infinity;
+
+        for (const direction of [-1, 1]) {
+            for (let j = i + direction; j >= 0 && j < entries.length; j += direction) {
+                const other = entries[j][1];
+
+                const dx = Math.abs(point.x - other.x);
+
+                if (dx > searchDistance) break;
+
+                const dy = Math.abs(point.y - other.y);
+
+                const distance = Math.max(dx, dy);
+
+                nearest = Math.min(nearest, distance);
+            }
+        }
+
+        const limit = Math.min(nominalSize, nearest * separation);
+
+        limits.set(id, Math.max(0.001, limit));
+    }
+
+    return limits;
+}
+
+
+function createTopologyVertex(
+    vertex,
+    position,
+    size,
+    commodities = []
+) {
+    const {x, y} = position;
+
+    let node;
+
+    if (!commodities.length) {
+        node = svgEl('rect', {
+            x: x - size / 2,
+            y: y - size / 2,
+            width: size,
+            height: size,
+            rx: 0,
+            fill: '#1b1b1e',
+            class: 'studio-topology-node'
+        });
+
+    } else {
+        node = svgEl('g', {
+            class:
+                'studio-topology-node studio-commodity-node',
+
+            transform: `translate(${x}, ${y})`
+        });
+
+        const innerColor = commodities.length === 1
+            ? commodities[0].color
+            : '#ffffff';
+
+        const outer = svgEl('circle', {
+            cx: 0,
+            cy: 0,
+            r: size / 2,
+            class: 'studio-commodity-outer'
+        });
+
+        const inner = svgEl('circle', {
+            cx: 0,
+            cy: 0,
+            r: size * 0.27,
+            class: 'studio-commodity-inner'
+        });
+
+        // Override the legacy generic SVG circle styling.
+        outer.style.fill = '#1b1b1e';
+        outer.style.stroke = 'none';
+
+        inner.style.fill = innerColor;
+        inner.style.stroke = 'none';
+
+        node.dataset.commodityCount =
+            String(commodities.length);
+
+        node.dataset.commodityColor = innerColor;
+
+        node.append(outer, inner);
+    }
+
+    // Preserve the existing vertex interaction contract.
+    node.dataset.vertexId = String(vertex);
+    node.dataset.x = String(x);
+    node.dataset.y = String(y);
+    node.dataset.sizeLimit = String(size);
+
+    const title = svgEl('title', {});
+
+    const descriptions = commodities.map(commodity =>
+        `${commodity.source} → ${commodity.target}` +
+        ` · Demand ×${commodity.factor.toFixed(2)}`
+    );
+
+    title.textContent = [
+        `Vertex ${vertex}`,
+        ...descriptions
+    ].join('\n');
+
+    node.appendChild(title);
+
+    return node;
+}
+
+
 function drawGraph(links, options = {}) {
     const svg = $('graph');
     svg.replaceChildren();
@@ -127,23 +360,41 @@ function drawGraph(links, options = {}) {
     // Baseline links preserve physical topology and the position of failed edges.
     // The inspector must use the measured *current* links for survivors.
     const topologyLinks = options.baselineLinks || links;
-    window.stitchTopologyBaseline = topologyLinks.map(link => {
-        const baselineUtil = Number(link.baseline_utilization);
-        return {
-            ...link,
-            utilization: link.baseline_utilization != null && Number.isFinite(baselineUtil) ? baselineUtil : link.utilization,
-            capacity: link.baseline_capacity ?? link.capacity,
-            load: link.baseline_load ?? link.load
-        };
-    });
+    const explicitBaseline = Array.isArray(options.baselineLinks);
+
+    window.stitchTopologyBaseline = topologyLinks.map(link => ({
+        ...link,
+
+        utilization: explicitBaseline ? link.utilization ?? null : link.baseline_utilization ?? null,
+
+        capacity: explicitBaseline ? link.capacity ?? null : link.baseline_capacity ?? null,
+
+        load: explicitBaseline ? link.load ?? null : link.baseline_load ?? null
+    }));
     window.stitchTopologyCurrent = links.map(link => ({...link}));
+
     window.stitchTopologyFailed = [...(options.failedIds || [])];
+
+    window.stitchTopologyCritical = [...(options.criticalIds || [])];
+    const executedWorkspace = options.workspace
+        ? structuredClone(options.workspace)
+        : null;
+
+    window.stitchTopologyWorkspace = executedWorkspace;
+
+    const configuredCapacityIds = new Set(
+        (executedWorkspace?.capacity_upgrades || [])
+            .filter(upgrade => upgrade.factor !== 1)
+            .map(upgrade => Number(upgrade.edge_id))
+    );
+
+    const commodityEndpoints =
+        topologyCommodityEndpoints(executedWorkspace);
     const measuredById = new Map(links.map(link => [link.edge_id, link]));
     const failedIds = new Set(options.failedIds || []);
     topologyFailureEdgeId = failedIds.size === 1 ? [...failedIds][0] : null;
     topologyDisplayedLinks = topologyLinks.map(link => failedIds.has(link.edge_id) ? {
-        ...link,
-        topology_failed: true
+        ...link, topology_failed: true
     } : (measuredById.get(link.edge_id) || {...link, topology_unmeasured: true}));
     // Keep selections only while their links remain present in the displayed graph.
     for (const id of topologySelectedIds) {
@@ -163,19 +414,36 @@ function drawGraph(links, options = {}) {
     const failed = topologyLinks.filter(l => failedIds.has(l.edge_id));
     const survivors = links.filter(l => !failedIds.has(l.edge_id));
 
+    const baselineById = new Map(window.stitchTopologyBaseline.map(link => [link.edge_id, link]));
+
     function addLine(l, isFailed) {
         const a = positions.get(l.source), b = positions.get(l.target);
         if (!a || !b) return;
         const util = Number(l.utilization);
-        const color = isFailed ? '#ffb454' : util > 2 ? '#f26873' : util > 1 ? '#f0aa36' : '#40b7ef';
+
+        const baseline = baselineById.get(l.edge_id);
+
+        const capacityChangedInAnalysis =
+            Number.isFinite(baseline?.capacity) &&
+            Number.isFinite(l.capacity) &&
+            baseline.capacity !== l.capacity;
+
+        const capacityConfiguredInWorkspace =
+            configuredCapacityIds.has(l.edge_id);
+
+        const modified =
+            !isFailed &&
+            (
+                capacityChangedInAnalysis ||
+                capacityConfiguredInWorkspace
+            );
+
         const line = svgEl('line', {
-            x1: a.x,
-            y1: a.y,
-            x2: b.x,
-            y2: b.y,
-            stroke: color,
-            'stroke-width': isFailed ? 3 : 2.2,
-            'stroke-opacity': isFailed ? .95 : .75, ...(isFailed ? {'stroke-dasharray': '8 6'} : {})
+            x1: a.x, y1: a.y, x2: b.x, y2: b.y
+        });
+
+        styleTopologyEdge(line, l, {
+            failed: isFailed, modified
         });
         if (isFailed) line.dataset.failedEdgeId = String(l.edge_id); else line.dataset.edgeId = String(l.edge_id);
 
@@ -202,20 +470,52 @@ function drawGraph(links, options = {}) {
 
     for (const l of survivors) addLine(l, false);
     for (const l of failed) addLine(l, true);
+
     const large = vertices.length > 40;
+
+    const nominalSize = large ? 4 : 7;
+    const commoditySize = nominalSize * 1.5;
+
+    const sizeLimits = topologyNodeSizeLimits(
+        positions,
+        commoditySize
+    );
+
     for (const v of vertices) {
         const p = positions.get(v);
-        const circle = svgEl('circle', {cx: p.x, cy: p.y, r: large ? 3.3 : 6});
-        const title = svgEl('title', {});
-        title.textContent = `Vertex ${v}`;
-        circle.appendChild(title);
-        svg.appendChild(circle);
-        if (!large) {
-            const t = svgEl('text', {x: p.x + 8, y: p.y - 7});
-            t.textContent = String(v);
-            svg.appendChild(t);
-        }
+
+        const commodities =
+            commodityEndpoints.get(Number(v)) || [];
+
+        const preferredSize = commodities.length
+            ? commoditySize
+            : nominalSize;
+
+        const size = Math.min(
+            preferredSize,
+            sizeLimits.get(v)
+        );
+
+        const node = createTopologyVertex(
+            v,
+            p,
+            size,
+            commodities
+        );
+
+        svg.appendChild(node);
+
+        const label = svgEl('text', {
+            x: p.x + 8,
+            y: p.y - 7,
+            class: 'studio-topology-node-label'
+        });
+
+        label.textContent = String(v);
+
+        svg.appendChild(label);
     }
+
     $('empty').hidden = true;
     syncTopologyEdgeSelection();
     if (window.stitchRefreshCommodityOverlay) window.stitchRefreshCommodityOverlay();

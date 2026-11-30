@@ -34,15 +34,52 @@
                 <span class="pill" id="status">Ready</span></div>
             <div id="stitch-inspector-stack">
                 <div id="stitch-topology-telemetry">
-                    <div class="stitch-telemetry-head"><span>Summary</span>
+                    <div class="stitch-telemetry-head"><span>NETWORK SUMMARY</span>
                         <button id="stitch-telemetry-toggle">⌃</button>
                     </div>
+
                     <div id="stitch-telemetry-body">
-                        <div><span>Max link utilization</span><strong id="stitch-stat-max">—</strong></div>
-                        <div><span>Overloaded physical links</span><strong id="stitch-stat-over">—</strong></div>
-                        <div><span>Selected physical links</span><strong id="stitch-stat-selected">0</strong></div>
-                        <div><span>Baseline vs scenario Δ</span><strong id="stitch-stat-delta">Not available</strong></div>
+
+                        <section class="studio-summary-metric">
+                            <span>MAX BOTTLENECK UTILIZATION</span>
+                            <strong id="stitch-stat-max">—</strong>
+                            <small id="stitch-stat-max-delta">— vs baseline</small>
+                        </section>
+
+                        <section class="studio-summary-metric">
+                            <span>WORST EDGE CHANGE</span>
+                            <strong id="stitch-stat-worst">—</strong>
+                            <small id="stitch-stat-worst-endpoints">—</small>
+                            <small id="stitch-stat-worst-values">—</small>
+                        </section>
+
+                        <section class="studio-summary-metric">
+                            <span>BEST IMPROVED EDGE</span>
+                            <strong id="stitch-stat-best">—</strong>
+                            <small id="stitch-stat-best-endpoints">—</small>
+                            <small id="stitch-stat-best-values">—</small>
+                        </section>
+
+                        <section class="studio-summary-metric">
+                            <span>AVERAGE EDGE UTILIZATION</span>
+                            <strong id="stitch-stat-avg">—</strong>
+                            <small id="stitch-stat-avg-delta">— vs baseline</small>
+                        </section>
+
+                        <section class="studio-summary-metric">
+                            <span>LATENCY DIFFERENCE</span>
+                            <strong id="stitch-stat-latency">Not measured</strong>
+                            <small id="stitch-stat-latency-delta">— vs baseline</small>
+                        </section>
+
+                        <section class="studio-summary-metric">
+                            <span>NET CAPACITY UPGRADE</span>
+                            <strong id="stitch-stat-capacity">—</strong>
+                            <small id="stitch-stat-capacity-detail">—</small>
+                        </section>
+
                     </div>
+
                 </div>
                 <section aria-label="Network and selected edge details" class="topology-inspector" id="topology-inspector">
                     <div class="topology-inspector-heading">
@@ -79,8 +116,6 @@
                     </div>
                 </section>
             </div>
-            <div class="stitch-mesh-toolbar stitch-right-mesh-toolbar"><span class="stitch-live-dot">●</span><strong>ENGINE
-                TOPOLOGY</strong><span class="stitch-mesh-subtitle">PHYSICAL LINKS &amp; UTILIZATION</span></div>
             <div id="stitch-topology-canvas-header"><span id="stitch-topology-canvas-label">VIEW: SINGLE TOPOLOGY</span><span
                     id="stitch-topology-canvas-legend">● CORE / AGGREGATION · — STABLE LINKS</span></div>
 
@@ -97,6 +132,28 @@
                     </button>
                     <button id="topology-reset-view" title="Reset graph position and zoom" type="button">
                         Fit view
+                    </button>
+                    <button id="graph-utilization-toggle"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle link utilization coloring"
+                            title="Toggle link utilization coloring">
+                        U
+                    </button>
+                    <button id="graph-node-label-toggle"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle vertex labels"
+                            title="Show or hide vertex labels">
+                        Aa
+                    </button>
+
+                    <button id="graph-delta-toggle"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle relative utilization changes"
+                            title="Show significant relative utilization changes">
+                        Δ%
                     </button>
                 </div>
 
@@ -117,43 +174,101 @@
                     </div>
                 </div>
             </div>
-            <div class="large-network-analysis" hidden="" id="large-network-analysis">
-                <div class="analysis-heading">
-                    <strong>Network bottlenecks</strong>
-                    <span id="topology-mode"></span>
+
+            <div class="legend studio-graph-legend">
+
+                <div class="studio-neutral-legend">
+                    <span>━ Physical link</span>
+                    <span>━━ Capacity modified</span>
+                    <span>┄ Failed link</span>
                 </div>
-                <p id="topology-summary"></p>
-                <div id="bottleneck-list"></div>
-            </div>
-            <div class="legend"><span><i class="dot" style="background:#40b7ef"></i>Within capacity</span><span><i
-                    class="dot" style="background:#f0aa36"></i>Overloaded</span><span><i class="dot"
-                                                                                         style="background:#f26873"></i>High overload</span>
+
+                <div class="studio-utilization-legend">
+        <span style="color:#8d959b">
+            ━ Within capacity
+        </span>
+
+                    <span style="color:#c58a25">
+            ━ Overloaded
+        </span>
+
+                    <span style="color:#ba1a1a">
+            ━ High overload
+        </span>
+                </div>
+
             </div>
             <div class="unit-note" hidden="" id="failure-legend">
-                <span style="color:#ffb454">━━ ━━</span> Dashed amber = failed physical link; solid lines = surviving
-                links.
+                <span>┄ ┄</span>
+                Dashed lines represent failed physical links.
             </div>
             <div id="selected">Select a link after running a scenario.</div>
             <div id="stitch-topology-audit">
                 <div id="stitch-topology-audit-header">
-                    <span>⌃   ROUTING SCENARIO TELEMETRY &amp; DELTA AUDIT</span><span id="stitch-audit-status">LIVE ENGINE TOPOLOGY</span>
+                    <span>ROUTING SCENARIO TELEMETRY</span><span id="stitch-audit-status">LIVE ENGINE TOPOLOGY</span>
                     <button id="stitch-audit-toggle">EXPAND DETAILS</button>
                 </div>
+
                 <div id="stitch-audit-body">
-                    <table>
-                        <thead>
-                        <tr>
-                            <th>EDGE ID</th>
-                            <th>SOURCE</th>
-                            <th>TARGET</th>
-                            <th>CAPACITY</th>
-                            <th>UTILIZATION</th>
-                            <th>STATUS</th>
-                        </tr>
-                        </thead>
-                        <tbody id="stitch-audit-rows"></tbody>
-                    </table>
+
+                    <div class="studio-audit-filters">
+
+                        <div class="studio-audit-filter-group">
+
+                            <button type="button"
+                                    data-audit-filter="all"
+                                    aria-pressed="true">
+                                All
+                            </button>
+
+                            <button type="button"
+                                    data-audit-filter="relieved"
+                                    aria-pressed="false">
+                                Relieved
+                            </button>
+
+                            <button type="button"
+                                    data-audit-filter="worsened"
+                                    aria-pressed="false">
+                                Worsened
+                            </button>
+
+                            <button type="button"
+                                    data-audit-filter="unchanged"
+                                    aria-pressed="false">
+                                Unchanged
+                            </button>
+
+                        </div>
+
+                        <span id="studio-audit-count">0 edges</span>
+
+                    </div>
+
+                    <div class="studio-audit-table-wrap">
+
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>EDGE ID</th>
+                                <th>SOURCE NAME</th>
+                                <th>TARGET NAME</th>
+                                <th>BASELINE LOAD</th>
+                                <th>SCENARIO LOAD</th>
+                                <th>DIFFERENCE IN LOAD</th>
+                                <th>DIFFERENCE IN LATENCY</th>
+                                <th>CAPACITY</th>
+                                <th>STATUS</th>
+                            </tr>
+                            </thead>
+
+                            <tbody id="stitch-audit-rows"></tbody>
+                        </table>
+
+                    </div>
+
                 </div>
+
             </div>
         </div>
         <section class="stitch-scenario-history">
@@ -164,11 +279,17 @@
             </div>
         </section>
         <section class="stitch-right-trace">
-            <div class="stitch-trace-heading"><strong>⌄   ENGINE EXECUTION TRACE &amp; ROUTING EVENTS</strong><span>ANALYSIS EVIDENCE</span>
+
+            <div class="stitch-trace-heading">
+                <strong>EXECUTION LOG</strong>
             </div>
-            <div class="result-info" id="evidence">
+
+            <div class="result-info"
+                 id="evidence"
+                 aria-live="polite">
                 No scenario executed yet.
             </div>
+
         </section>
         <details class="stitch-right-details">
             <summary>DETAILED ANALYSIS &amp; RESULTS</summary>
@@ -211,6 +332,30 @@
                     </div>
                 </div>
             </details>
+
+            <div class="large-network-analysis"
+                 id="large-network-analysis"
+                 hidden>
+
+                <details class="studio-bottleneck-disclosure">
+
+                    <summary>NETWORK BOTTLENECKS</summary>
+
+                    <div class="studio-bottleneck-content">
+
+                        <div class="analysis-heading">
+                            <span id="topology-mode"></span>
+                        </div>
+
+                        <p id="topology-summary"></p>
+
+                        <div id="bottleneck-list"></div>
+
+                    </div>
+
+                </details>
+
+            </div>
             <section aria-label="Jeylan composite analysis results" class="panel" hidden=""
                      id="jeylan-composite-results">
                 <div class="heading">

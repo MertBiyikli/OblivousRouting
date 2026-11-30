@@ -68,8 +68,11 @@ function resetNetworkState() {
     // Invalidate results and topology from the previous network.
     upgrades.clear();
     trafficOverrides.clear();
+
     $('traffic-scale').value = '1.0';
     $('scale').value = '1.0';
+
+    setPendingFailureEdge(null);
 
     renderTrafficOverrides();
     refreshWorkspaceSummary();
@@ -79,9 +82,10 @@ function resetNetworkState() {
     networkGeneration++;
 
     $('edge').value = '';
-    $('upgrades').textContent = 'Applied upgrades: none';
+    renderCapacityUpgrades();
 
     $('graph').replaceChildren();
+    window.stitchTopologyWorkspace = null;
     $('failure-legend').hidden = true;
     $('selected').textContent = 'Select a link after running a scenario.';
 

@@ -2,6 +2,7 @@ async function displayCapacityAnalysisResult({
                                                  networkId,
                                                  scenarioId,
                                                  report,
+                                                 workspace = null,
                                                  updateInterpretation = true,
                                                  stillCurrent = () => true
                                              }) {
@@ -73,15 +74,28 @@ async function displayCapacityAnalysisResult({
 
         return {
             ...link,
-            baseline_utilization: previous?.utilization ?? null,
-            utilization_change: previous ? link.utilization - previous.utilization : null
+
+            baseline_capacity:
+                previous?.capacity ?? null,
+
+            baseline_load:
+                previous?.load ?? null,
+
+            baseline_utilization:
+                previous?.utilization ?? null,
+
+            utilization_change: previous
+                ? link.utilization - previous.utilization
+                : null
         };
     });
 
     selectedLinkId = null;
     $('selected').textContent = 'Select a link to inspect its utilization.';
 
-    drawGraph(lastLinks);
+    drawGraph(lastLinks, {
+        workspace
+    });
     renderBottleneckRanking(lastLinks);
 
     $('topology').textContent = 'Network topology · Reoptimized Capacity Planning';

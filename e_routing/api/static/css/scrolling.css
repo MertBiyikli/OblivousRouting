@@ -6,8 +6,11 @@
 
 @media (min-width: 701px) {
     body:not(.topology-view) .layout {
-        grid-template-columns: 340px minmax(0, 1fr);
-        height: calc(100vh - 66px);
+        height: calc(
+                100dvh
+                - var(--studio-header-height)
+                - var(--studio-analysis-ribbon-height)
+        );
         min-height: 0;
         overflow: hidden;
     }

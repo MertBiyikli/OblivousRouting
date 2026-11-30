@@ -178,6 +178,7 @@ function renderJeylanCompositeResult(result) {
                 analysisId: step.analysis_id,
                 analysisType: step.operation,
                 report,
+                workspace: step.output_workspace,
                 stillCurrent: current
             });
             if (!current()) return;

@@ -3,14 +3,17 @@
           ===================================================== */
 
 .studio-header {
-    height: 66px;
-    min-height: 66px;
-    padding: 0 24px;
-    gap: 36px;
+    height: var(--studio-header-height);
+    min-height: var(--studio-header-height);
 
-    background: #fafafa;
-    border-bottom: 1px solid #e5e5e5;
-    color: #171717;
+    padding: 0 var(--studio-space-md);
+    gap: var(--studio-space-xl);
+
+    background: var(--studio-canvas);
+    border-bottom: 1px solid var(--studio-border);
+    color: var(--studio-text);
+
+    font-family: var(--studio-font-body);
 }
 
 .studio-brand {
@@ -34,37 +37,66 @@
     color: #737373;
 }
 
+
+/* Main navigation — minimal workstation tabs */
+
 .studio-navigation {
     display: flex;
     align-items: stretch;
-    gap: 4px;
+
     height: 100%;
+    gap: 4px;
 }
 
 .studio-navigation .nav-view {
-    padding: 0 18px;
-    color: #737373;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    appearance: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: auto;
+    height: 100%;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0 20px;
+
+    background: transparent !important;
+    color: var(--studio-muted);
+
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    font: 500 12px var(--studio-font-body);
+
+    cursor: pointer;
+
+    transition:
+            color 120ms ease,
+            border-color 120ms ease;
 }
 
 .studio-navigation .nav-view:hover {
-    color: #171717;
+    color: var(--studio-text);
+    border-bottom-color: var(--studio-border-strong) !important;
 }
 
 .studio-navigation .nav-view.active {
-    color: #171717;
-    border-bottom-color: #171717;
-    font-weight: 700;
+    color: var(--studio-primary);
+    border-bottom-color: var(--studio-primary) !important;
+
+    font-weight: 600;
 }
 
 .studio-navigation .nav-view:focus-visible {
-    outline: 2px solid #525252;
+    outline: 1px solid var(--studio-muted);
     outline-offset: -4px;
 }
+
 
 .studio-header-status {
     display: flex;
@@ -98,5 +130,129 @@
 
     .studio-navigation .nav-view {
         padding: 0 10px;
+    }
+}
+
+/* UX-0.1: Shared Analysis workstation ribbon */
+
+.studio-analysis-ribbon {
+    display: grid;
+    grid-template-columns:
+        var(--studio-sidebar-width)
+        minmax(0, 1fr);
+
+    min-height: var(--studio-analysis-ribbon-height);
+
+    background: var(--studio-canvas);
+    border-bottom: 1px solid var(--studio-border);
+
+    color: var(--studio-text);
+
+    font-family: var(--studio-font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.studio-ribbon-scenario,
+.studio-ribbon-topology {
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+    padding: 6px var(--studio-space-md);
+    gap: var(--studio-space-md);
+}
+
+.studio-ribbon-scenario {
+    border-right: 1px solid var(--studio-border);
+}
+
+.studio-analysis-ribbon strong {
+    font-weight: 600;
+}
+
+.studio-ribbon-description {
+    color: var(--studio-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+
+/* The Analysis ribbon is not part of Topology or History. */
+
+body.topology-view .studio-analysis-ribbon,
+body.stitch-history-view .studio-analysis-ribbon {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .studio-analysis-ribbon {
+        grid-template-columns: 1fr;
+    }
+
+    .studio-ribbon-scenario {
+        border-right: 0;
+        border-bottom: 1px solid var(--studio-border);
+    }
+
+    .studio-ribbon-topology {
+        flex-wrap: wrap;
+    }
+}
+
+/* UX-2.1: Scenario actions */
+
+.studio-ribbon-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+    margin-left: auto;
+
+    gap: var(--studio-space-xs);
+}
+
+.studio-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: auto;
+    min-height: 26px;
+
+    margin: 0;
+    padding: 4px 8px;
+    gap: 5px;
+
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
+    border: 1px solid var(--studio-border-strong);
+    border-radius: var(--studio-radius);
+
+    font: 500 10px/1.4 var(--studio-font-mono);
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.studio-action-button:hover:not(:disabled) {
+    background: var(--studio-surface);
+    border-color: var(--studio-primary);
+}
+
+.studio-action-button:focus-visible {
+    outline: 1px solid var(--studio-primary);
+    outline-offset: 2px;
+}
+
+.studio-action-button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+@media (max-width: 1100px) {
+    .studio-ribbon-description {
+        display: none;
     }
 }

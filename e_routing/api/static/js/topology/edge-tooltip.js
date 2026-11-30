@@ -37,10 +37,6 @@
             lines.push(`Baseline utilization: ${fmt(baseline.utilization)}`);
         }
 
-        if (current && !isFailed) {
-            lines.push(`Current utilization: ${fmt(current.utilization)}`);
-        }
-
         if (baseline && current && !isFailed && measured(baseline.utilization) && measured(current.utilization) && Number(baseline.utilization) > 0) {
             const delta = 100 * (Number(current.utilization) - Number(baseline.utilization)) / Number(baseline.utilization);
 

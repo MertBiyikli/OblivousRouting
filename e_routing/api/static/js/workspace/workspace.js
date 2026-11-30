@@ -26,20 +26,94 @@ function currentWorkspaceSnapshot() {
 function workspaceIsModified(workspace) {
     return (workspace.capacity_upgrades.length > 0 || workspace.demand_scale !== 1 || workspace.commodity_overrides.length > 0);
 }
+function renderCapacityUpgrades() {
+    const container = $('upgrades');
 
+    container.replaceChildren();
+
+    if (!upgrades.size) {
+        container.textContent = 'Applied upgrades: none';
+        return;
+    }
+
+    const entries = [...upgrades.entries()]
+        .sort(([a], [b]) => Number(a) - Number(b));
+
+    for (const [edgeId, factor] of entries) {
+        const row = document.createElement('div');
+        row.className = 'workspace-config-row';
+
+        const label = document.createElement('span');
+        label.textContent = `Edge ${edgeId}`;
+
+        const value = document.createElement('strong');
+        value.textContent = `×${factor}`;
+
+        row.append(label, value);
+        container.appendChild(row);
+    }
+}
+
+function refreshPendingFailureSummary() {
+    const isLinkFailure =
+        $('analysis-type').value === 'link_failure';
+
+    $('workspace-failure-config').hidden = !isLinkFailure;
+
+    const raw = $('failed-edge').value.trim();
+    const edgeId = Number(raw);
+
+    const valid =
+        raw !== '' &&
+        Number.isSafeInteger(edgeId) &&
+        edgeId >= 0;
+
+    $('workspace-failed-edge').textContent =
+        raw === ''
+            ? 'None selected'
+            : valid
+                ? `Edge ${edgeId}`
+                : 'Invalid edge ID';
+}
+
+
+function setPendingFailureEdge(edgeId) {
+    $('failed-edge').value =
+        edgeId === null || edgeId === undefined
+            ? ''
+            : String(edgeId);
+
+    refreshPendingFailureSummary();
+}
 function refreshWorkspaceSummary() {
     const summary = $('workspace-summary');
+
+    const demandScale =
+        $('workspace-demand-scale');
+
+    refreshPendingFailureSummary();
 
     try {
         const workspace = currentWorkspaceSnapshot();
 
+        demandScale.textContent =
+            `×${workspace.demand_scale}`;
+
         if (!workspaceIsModified(workspace)) {
-            summary.textContent = 'Original network · No modifications';
+            summary.textContent =
+                'Original network · No modifications';
+
             return;
         }
 
-        summary.textContent = [`${workspace.capacity_upgrades.length} capacity upgrades`, `Traffic ×${workspace.demand_scale}`, `${workspace.commodity_overrides.length} commodity overrides`].join(' · ');
+        summary.textContent = [
+            `${workspace.capacity_upgrades.length} capacity upgrades`,
+            `Traffic ×${workspace.demand_scale}`,
+            `${workspace.commodity_overrides.length} commodity overrides`
+        ].join(' · ');
+
     } catch (error) {
+        demandScale.textContent = 'Invalid';
         summary.textContent = error.message;
     }
 }
@@ -63,13 +137,15 @@ function resetWorkspace() {
 
     $('edge').value = '';
     $('factor').value = '1.5';
-    $('failed-edge').value = '';
+
+    setPendingFailureEdge(null);
 
     selectedLinkId = null;
     activeScenarioId = null;
     lastLinks = [];
 
     $('graph').replaceChildren();
+    window.stitchTopologyWorkspace = null;
     $('scenario-analysis').replaceChildren();
     $('scenario-analysis').hidden = true;
     $('failure-legend').hidden = true;
@@ -101,9 +177,7 @@ function resetWorkspace() {
     $('ask-selected-link').disabled = true;
 
     renderTrafficOverrides();
-
-    // Use the existing capacity-list renderer here if available.
-    $('upgrades').textContent = 'Applied upgrades: none';
+    renderCapacityUpgrades();
 
     clearError();
     refreshWorkspaceSummary();

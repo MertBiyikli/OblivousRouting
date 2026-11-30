@@ -510,11 +510,13 @@ svg text {
     border-radius: 3px;
 }
 
-.selected-edge {
-    stroke-width: 4 !important;
+body:not(.topology-view) .selected-edge {
+    stroke-width: 3.5 !important;
     stroke-opacity: 1 !important;
-    filter: drop-shadow(0 0 2px rgba(48, 126, 215, .5));
+    filter: none;
 }
+
+
 
 .unit-note {
     color: #91a4c2;
@@ -649,3 +651,4 @@ svg text {
     opacity: 0.55;
     cursor: wait;
 }
+

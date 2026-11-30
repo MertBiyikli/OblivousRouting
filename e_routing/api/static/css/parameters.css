@@ -93,8 +93,7 @@ body:not(.topology-view) .side .help {
 
 /* Section separators */
 body:not(.topology-view) #capacity-config,
-body:not(.topology-view) #traffic-config,
-body:not(.topology-view) #workspace-panel {
+body:not(.topology-view) #traffic-config {
     border-top: 1px solid var(--analysis-border);
     padding-top: 12px;
 }

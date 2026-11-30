@@ -1,0 +1,48 @@
+/*
+ * JupITer Studio — Shared design system
+ *
+ * UX-0: Compact engineering workstation.
+ */
+
+:root {
+    /* Surfaces */
+    --studio-canvas: #ffffff;
+    --studio-surface: #f6f2f7;
+    --studio-surface-active: #eae7eb;
+    --studio-border: #e4e1e6;
+    --studio-border-strong: #c8c5ca;
+
+    /* Typography */
+    --studio-text: #1b1b1e;
+    --studio-muted: #5d5e66;
+    --studio-primary: #000000;
+
+    /* Semantic colors */
+    --studio-improvement: #005236;
+    --studio-success: #009668;
+    --studio-regression: #ba1a1a;
+    --studio-neutral: #78767b;
+
+    /* Network visualization */
+    --studio-edge-neutral: #c8c5ca;
+    --studio-edge-modified: #47464a;
+    --studio-node: #1b1b1e;
+
+    /* Typography families */
+    --studio-font-body: Inter, Arial, sans-serif;
+    --studio-font-mono: "JetBrains Mono", monospace;
+
+    /* Spacing */
+    --studio-space-xs: 4px;
+    --studio-space-sm: 8px;
+    --studio-space-md: 12px;
+    --studio-space-lg: 16px;
+    --studio-space-xl: 24px;
+
+    /* Geometry */
+    --studio-radius: 2px;
+    --studio-header-height: 44px;
+    --studio-analysis-ribbon-height: 36px;
+    --studio-sidebar-width: clamp(300px, 26vw, 360px);
+    --studio-analysis-graph-height: clamp(300px, 45dvh, 500px);
+}

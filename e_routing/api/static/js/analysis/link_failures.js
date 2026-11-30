@@ -48,6 +48,7 @@ async function executeLinkFailureUI() {
     $('jeylan-status').textContent = 'Detailed failure analysis is not connected to Jeylan yet.';
 
     $('graph').replaceChildren();
+    window.stitchTopologyWorkspace = null;
     $('empty').hidden = false;
     $('empty').textContent = 'Running link failure analysis…';
 
@@ -91,7 +92,9 @@ async function executeLinkFailureUI() {
                     }));
 
                 drawGraph(survivingLinks, {
-                    baselineLinks, failedIds: [failedId]
+                    baselineLinks,
+                    failedIds: [failedId],
+                    criticalIds: [failedId]
                 });
 
                 $('count').textContent = String(survivingLinks.length);
@@ -168,7 +171,9 @@ async function executeLinkFailureUI() {
         const links = lastLinks;
         $('failure-legend').hidden = false;
         drawGraph(links, {
-            baselineLinks: baseline.links, failedIds: report.link_failures
+            baselineLinks: baseline.links,
+            failedIds: report.link_failures,
+            workspace: request.workspace
         });
         renderBottleneckRanking(links);
         $('topology').textContent = `Network topology · Link ${edgeId} failed`;

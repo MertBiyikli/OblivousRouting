@@ -10,9 +10,6 @@ function setDisplayedResultProvenance({
 
     if (origin === 'jeylan') {
         element.textContent = `Viewing Jeylan experiment · ` + `Edge ${edgeId} ×${capacityFactor} · ` + `Workspace unchanged · ` + `Analysis ${scenarioId}`;
-
-    } else {
-        element.textContent = `Viewing Scenario Studio analysis · ` + `${scenarioId}`;
     }
 
     element.hidden = false;

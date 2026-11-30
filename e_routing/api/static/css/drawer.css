@@ -183,3 +183,187 @@ body.topology-view.jeylan-minimized #jeylan-panel {
     }
 }
 
+
+/* =====================================================
+   UX-2.3 — Analysis-integrated Jeylan
+   ===================================================== */
+
+.jeylan-analysis-dock {
+    min-width: 0;
+    margin: 0 10px 12px;
+
+    background: var(--studio-canvas);
+    border: 1px solid var(--studio-border);
+}
+
+
+/* Collapsed assistant launcher */
+
+#jeylan-analysis-dock #jeylan-launcher {
+    position: static;
+    inset: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-height: 36px;
+
+    margin: 0;
+    padding: 8px 10px;
+
+    background: var(--studio-surface);
+    color: var(--studio-text);
+
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    font: 600 11px/1.4 var(--studio-font-mono);
+    text-transform: uppercase;
+
+    gap: 8px;
+}
+
+#jeylan-analysis-dock #jeylan-launcher::after {
+    content: '▸';
+    margin-left: auto;
+}
+
+#jeylan-analysis-dock #jeylan-launcher:hover {
+    background: var(--studio-surface-active);
+}
+
+#jeylan-analysis-dock .jeylan-launcher-orb {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+    background: var(--studio-primary);
+}
+
+body.jeylan-open #jeylan-analysis-dock #jeylan-launcher {
+    display: none;
+}
+
+
+/* Expanded assistant */
+
+#jeylan-analysis-dock #jeylan-panel {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+
+    width: 100%;
+    min-width: 0;
+
+    height: auto;
+    min-height: 0;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+
+/* Assistant header */
+
+#jeylan-analysis-dock #jeylan-panel .assistant-head {
+    min-height: 36px;
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 8px 36px 8px 10px !important;
+
+    background: var(--studio-surface) !important;
+}
+
+#jeylan-analysis-dock #topology-jeylan-toggle {
+    top: 6px;
+    right: 6px;
+
+    width: 24px;
+    height: 24px;
+
+    padding: 0;
+}
+
+
+/* Assistant interaction */
+
+#jeylan-analysis-dock #jeylan-panel .chat {
+    flex: 0 0 auto;
+    min-height: 0;
+
+    padding: 10px;
+    gap: 8px;
+
+    overflow: visible;
+}
+
+#jeylan-analysis-dock #interpretation {
+    flex: 0 0 auto;
+
+    min-height: 0;
+    max-height: 220px;
+
+    padding: 8px;
+    overflow-y: auto;
+
+    border: 1px solid var(--studio-border);
+
+    overflow-wrap: anywhere;
+}
+
+#jeylan-analysis-dock .jeylan-mode-switch {
+    gap: 2px;
+    padding: 2px;
+    border-radius: 0;
+}
+
+#jeylan-analysis-dock .jeylan-mode {
+    min-height: 28px;
+    margin: 0;
+    padding: 5px 8px;
+}
+
+#jeylan-analysis-dock .jeylan-mode-panel textarea {
+    width: 100%;
+    min-height: 72px;
+
+    margin: 0;
+    box-sizing: border-box;
+}
+
+#jeylan-analysis-dock #jeylan-ask,
+#jeylan-analysis-dock #jeylan-run-experiment {
+    min-height: 30px;
+
+    margin: 0;
+    padding: 6px 8px;
+}
+
+
+/* Contextual actions */
+
+#jeylan-analysis-dock #jeylan-panel .prompts {
+    margin: 0;
+    padding: 10px;
+
+    border-top: 1px solid var(--studio-border);
+}
+
+#jeylan-analysis-dock .prompt {
+    margin-top: 5px;
+    white-space: normal;
+}
+#jeylan-analysis-dock .prompts .prompt:not(#ask-selected-link) {
+    display: none;
+}

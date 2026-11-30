@@ -40,6 +40,8 @@
         } else {
             $('nav-history')?.classList.remove('active');
         }
+
+        syncJeylanPlacement(view);
     }
 
     $('nav-history').addEventListener('click', () => go('history'));

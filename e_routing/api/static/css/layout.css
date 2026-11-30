@@ -20,12 +20,18 @@ body:not(.topology-view) {
 /* Full-width, two-column engineering workspace. */
 body:not(.topology-view) .layout {
     display: grid;
-    grid-template-columns: minmax(360px, 34%) minmax(0, 1fr);
+    grid-template-columns:
+    var(--studio-sidebar-width)
+    minmax(0, 1fr);
     gap: 0;
     max-width: none;
     margin: 0;
     padding: 0;
-    min-height: calc(100vh - 66px);
+    min-height: calc(
+            100dvh
+            - var(--studio-header-height)
+            - var(--studio-analysis-ribbon-height)
+    );
     align-items: stretch;
 }
 
@@ -57,12 +63,13 @@ body:not(.topology-view) .workspace {
     background: var(--analysis-surface);
 }
 
-body:not(.topology-view) .workspace > .panel {
+body:not(.topology-view) .workspace > .panel,
+body:not(.topology-view) .stitch-right-details > .panel {
     border: 0;
-    border-bottom: 1px solid var(--analysis-border);
+    border-bottom: 1px solid var(--studio-border);
     border-radius: 0;
-    background: var(--analysis-surface);
-    color: var(--analysis-text);
+    background: var(--studio-canvas);
+    color: var(--studio-text);
 }
 
 body:not(.topology-view) .graph-panel {
@@ -194,13 +201,6 @@ body:not(.topology-view) .workspace > .result-info {
 
 body:not(.topology-view) .workspace > #evidence {
     margin: 12px;
-}
-
-/* Responsive behavior. */
-@media (max-width: 900px) {
-    body:not(.topology-view) .layout {
-        grid-template-columns: minmax(280px, 40%) minmax(0, 1fr);
-    }
 }
 
 @media (max-width: 700px) {

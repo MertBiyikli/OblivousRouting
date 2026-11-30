@@ -276,10 +276,16 @@ function renderN1Analysis(report, onSelect) {
     list.replaceChildren();
     for (const outcome of items.slice(from, from + pageSize)) {
       const button = document.createElement('button');
+
       button.type = 'button';
       button.className = 'bottleneck-row';
       button.dataset.n1EdgeId = String(outcome.edge_id);
-      button.setAttribute('aria-pressed', String(outcome.edge_id === selectedEdge));
+      button.dataset.outcomeStatus = outcome.status;
+
+      button.setAttribute(
+          'aria-pressed',
+          String(outcome.edge_id === selectedEdge)
+      );
       const label = analysisElement('span',
           `Edge ${outcome.edge_id} · ${outcome.source} → ${outcome.target}`,
           button);

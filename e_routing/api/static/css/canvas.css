@@ -1,20 +1,72 @@
+
+/* Topology workspace isolation */
+
 body.topology-view {
-    background: #fff !important;
-    color: #1b1b1e !important
+    background: var(--studio-canvas) !important;
+    color: var(--studio-text) !important;
+
+    overflow: hidden;
 }
+
+body.topology-view .layout {
+    display: block !important;
+
+    max-width: none;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+}
+
+body.topology-view .workspace {
+    display: block !important;
+
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Analysis components must not appear in Topology. */
+
+body.topology-view .layout > .stitch-native-side,
+body.topology-view .workspace > :not(.stitch-right-graph) {
+    display: none !important;
+}
+
+/* Large-network ranking belongs exclusively to Analysis. */
+
+body.topology-view #large-network-analysis {
+    display: none !important;
+}
+
+
 
 body.topology-view .graph-panel.stitch-right-graph {
     position: fixed !important;
-    inset: 44px 0 0 !important;
-    background: #fff !important;
-    border: 0 !important;
-    border-radius: 0 !important;
+    inset: var(--studio-header-height) 0 0 !important;
+
     z-index: 5 !important;
+
     display: flex !important;
     flex-direction: column !important;
+
+    min-width: 0;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0;
+
+    background: var(--studio-canvas) !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
     overflow: hidden !important;
-    font-family: "JetBrains Mono", monospace !important
+
+    font-family: var(--studio-font-mono) !important;
 }
+
 
 body.topology-view .stitch-right-graph .stitch-graph-original-heading, body.topology-view .stitch-right-graph .stitch-right-mesh-toolbar {
     display: none !important
@@ -90,18 +142,38 @@ body.topology-view #stitch-topology-rerun {
     cursor: pointer
 }
 
+
 body.topology-view .stitch-right-graph .graph-wrap {
     position: relative !important;
     inset: auto !important;
+
     flex: 1 1 auto !important;
+
+    min-width: 0;
     min-height: 0 !important;
+
     width: 100% !important;
     height: auto !important;
-    background-color: #fff !important;
-    background-image: radial-gradient(#d9d8dc 0.65px, transparent .7px) !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    background-color: var(--studio-canvas) !important;
+
+    background-image:
+            radial-gradient(
+                    #d9d8dc 0.65px,
+                    transparent 0.7px
+            ) !important;
+
     background-size: 16px 16px !important;
-    overflow: hidden !important
+
+    overflow: hidden !important;
 }
+
 
 body.topology-view .stitch-right-graph #graph {
     height: 100% !important;
@@ -192,25 +264,66 @@ body.topology-view .stitch-telemetry-head button {
     cursor: pointer
 }
 
+
+/* UX-3.3a — Network Summary */
+
 body.topology-view #stitch-telemetry-body {
-    padding: 8px;
     display: grid;
-    gap: 7px
+
+    padding: 0;
+    gap: 0;
+
+    max-height: 42dvh;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
 }
 
-body.topology-view #stitch-telemetry-body > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px
+body.topology-view
+#stitch-telemetry-body[hidden] {
+    display: none !important;
 }
 
-body.topology-view #stitch-telemetry-body span {
-    color: #62626b
+body.topology-view .studio-summary-metric {
+    display: grid;
+    gap: 4px;
+
+    padding: 10px 12px;
+
+    background: var(--studio-canvas);
+    border-bottom: 1px solid var(--studio-border);
 }
 
-body.topology-view #stitch-telemetry-body strong {
-    color: #0b7956
+body.topology-view .studio-summary-metric:last-child {
+    border-bottom: 0;
 }
+
+body.topology-view .studio-summary-metric > span {
+    color: var(--studio-muted);
+
+    font: 500 9px/1.4 var(--studio-font-mono);
+    letter-spacing: .025em;
+}
+
+body.topology-view .studio-summary-metric > strong {
+    color: var(--studio-text) !important;
+
+    font: 600 13px/1.4 var(--studio-font-mono);
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+body.topology-view .studio-summary-metric > small {
+    color: var(--studio-muted);
+
+    font: 10px/1.4 var(--studio-font-mono);
+}
+
+body.topology-view #stitch-stat-max {
+    font-size: 21px;
+}
+
 
 body.topology-view .stitch-right-graph .topology-inspector {
     position: absolute !important;
@@ -296,40 +409,197 @@ body.topology-view #stitch-audit-toggle {
     cursor: pointer
 }
 
+
+/* =====================================================
+   UX-3.3b — Routing Scenario Telemetry
+   ===================================================== */
+
 body.topology-view #stitch-audit-body {
     display: none;
-    overflow: auto;
-    flex: 1
+
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: var(--studio-canvas);
 }
 
-body.topology-view #stitch-topology-audit.expanded #stitch-audit-body {
-    display: block
+body.topology-view
+#stitch-topology-audit.expanded #stitch-audit-body {
+    display: flex;
+    flex-direction: column;
 }
+
+
+/* Telemetry filters */
+
+body.topology-view .studio-audit-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    padding: 6px 10px;
+
+    background: var(--studio-canvas);
+    border-bottom: 1px solid var(--studio-border);
+}
+
+body.topology-view .studio-audit-filter-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 4px;
+}
+
+body.topology-view [data-audit-filter] {
+    width: auto;
+    min-height: 26px;
+
+    margin: 0;
+    padding: 5px 12px;
+
+    background: transparent !important;
+    color: var(--studio-muted);
+
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    font: 500 10px var(--studio-font-mono);
+
+    cursor: pointer;
+}
+
+body.topology-view [data-audit-filter]:hover {
+    background: var(--studio-surface) !important;
+}
+
+body.topology-view [data-audit-filter][aria-pressed="true"] {
+    background: var(--studio-surface-active) !important;
+    color: var(--studio-text);
+
+    border-color: var(--studio-border-strong) !important;
+
+    font-weight: 600;
+}
+
+body.topology-view #studio-audit-count {
+    color: var(--studio-muted);
+
+    font: 10px var(--studio-font-mono);
+}
+
+
+/* Independent table scrolling */
+
+body.topology-view .studio-audit-table-wrap {
+    flex: 1 1 auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: auto;
+
+    scrollbar-width: thin;
+}
+
+
+/* Table typography */
 
 body.topology-view #stitch-audit-body table {
     width: 100%;
-    border-collapse: collapse
+
+    border-collapse: collapse;
+
+    white-space: nowrap;
+
+    font: 10px/1.5 var(--studio-font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
 body.topology-view #stitch-audit-body th {
     position: sticky;
     top: 0;
+    z-index: 1;
+
+    padding: 8px 12px;
+
+    background: var(--studio-surface);
+    color: var(--studio-muted);
+
+    border-bottom: 1px solid var(--studio-border-strong);
+
+    font-size: 9px;
+    font-weight: 600;
+
     text-align: left;
-    background: #f6f2f7
+    letter-spacing: .025em;
 }
 
-body.topology-view #stitch-audit-body td, body.topology-view #stitch-audit-body th {
-    padding: 7px 10px;
-    border-bottom: 1px solid #e4e1e6
+body.topology-view #stitch-audit-body td {
+    padding: 7px 12px;
+
+    color: var(--studio-text);
+
+    border-bottom: 1px solid var(--studio-border);
 }
 
-body.topology-view #stitch-audit-body tr {
-    cursor: pointer
+
+/* White and gray row separation */
+
+body.topology-view #stitch-audit-rows tr {
+    background: var(--studio-canvas);
+
+    cursor: pointer;
 }
 
-body.topology-view #stitch-audit-body tr:hover {
-    background: #f6f2f7
+body.topology-view #stitch-audit-rows tr:nth-child(even) {
+    background: #fafafa;
 }
+
+body.topology-view #stitch-audit-rows tr:hover {
+    background: var(--studio-surface-active);
+}
+
+
+/* Align numerical measurements */
+
+body.topology-view
+#stitch-audit-body th:nth-child(n+4):nth-child(-n+8),
+
+body.topology-view
+#stitch-audit-body td:nth-child(n+4):nth-child(-n+8) {
+    text-align: right;
+}
+
+
+/* Empty state */
+
+body.topology-view
+#stitch-audit-rows .studio-audit-empty td {
+    padding: 16px;
+
+    color: var(--studio-muted);
+
+    text-align: center;
+    cursor: default;
+}
+
+
+/* Neutral telemetry status */
+
+body.topology-view #stitch-audit-status {
+    color: var(--studio-muted);
+}
+
 
 body:not(.topology-view) #stitch-topology-ribbon, body:not(.topology-view) #stitch-topology-canvas-header, body:not(.topology-view) #stitch-topology-telemetry, body:not(.topology-view) #stitch-topology-audit {
     display: none !important
@@ -361,4 +631,13 @@ body.topology-view .stitch-right-graph #topology-inspector {
 body.topology-view .stitch-right-graph #topology-inspector {
     max-height: 55vh !important;
     overflow-y: auto !important;
+}
+
+body.topology-view [data-audit-filter]:focus {
+    outline: none;
+}
+
+body.topology-view [data-audit-filter]:focus-visible {
+    outline: 1px solid var(--studio-primary);
+    outline-offset: 1px;
 }

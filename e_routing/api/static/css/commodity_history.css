@@ -1,22 +1,27 @@
+
+/* =====================================================
+   Commodity Flow Inspector
+   ===================================================== */
+
 .stitch-commodity-inspector {
     border-top: 1px solid #e7e7e9;
     padding: 11px 0 12px;
-    margin-top: 10px
+    margin-top: 10px;
 }
 
 .stitch-commodity-inspector .stitch-native-subhead {
-    margin: 0 0 9px
+    margin: 0 0 9px;
 }
 
 .stitch-commodity-inputs {
     display: grid;
-    grid-template-columns:1fr 1fr;
-    gap: 7px
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
 }
 
 .stitch-commodity-inputs label {
     font: 600 9px/1.5 "JetBrains Mono", monospace;
-    color: #56575d
+    color: #56575d;
 }
 
 .stitch-commodity-inputs input {
@@ -28,7 +33,7 @@
     border: 1px solid #dedee2;
     background: #fff;
     padding: 6px;
-    font: 11px "JetBrains Mono", monospace
+    font: 11px "JetBrains Mono", monospace;
 }
 
 .stitch-commodity-inputs button {
@@ -36,25 +41,63 @@
     background: #fff;
     padding: 7px 5px;
     font: 700 9px "JetBrains Mono", monospace;
-    cursor: pointer
+    cursor: pointer;
 }
 
 .stitch-commodity-inputs #flow-visualize {
     background: #151719;
     color: #fff;
-    border-color: #151719
+    border-color: #151719;
 }
 
 .stitch-flow-status {
     font: 10px/1.5 "JetBrains Mono", monospace;
     color: #777b81;
-    padding-top: 8px
+    padding-top: 8px;
 }
+
+
+/* =====================================================
+   Independent Commodity Inspector Disclosure
+   ===================================================== */
+
+.stitch-commodity-disclosure {
+    margin-top: var(--studio-space-sm);
+
+    background: var(--studio-canvas);
+    border: 1px solid var(--studio-border);
+}
+
+.stitch-commodity-disclosure > summary {
+    padding: 10px;
+
+    color: var(--studio-text);
+    cursor: pointer;
+
+    font: 600 10px/1.4 var(--studio-font-mono);
+    letter-spacing: 0.025em;
+}
+
+.stitch-commodity-disclosure[open] > summary {
+    background: var(--studio-surface);
+    border-bottom: 1px solid var(--studio-border);
+}
+
+.stitch-commodity-disclosure .stitch-commodity-inspector {
+    margin: 0;
+    padding: 10px;
+    border: 0;
+}
+
+
+/* =====================================================
+   Commodity Topology Overlay
+   ===================================================== */
 
 #graph .stitch-commodity-endpoint {
     fill: #10b981 !important;
     stroke: #063d2d !important;
-    stroke-width: 2.5 !important
+    stroke-width: 2.5 !important;
 }
 
 #graph .stitch-commodity-endpoint-label {
@@ -62,64 +105,69 @@
     fill: #075c41;
     paint-order: stroke;
     stroke: white;
-    stroke-width: 3px
+    stroke-width: 3px;
 }
 
+
+/* =====================================================
+   Executed Scenarios — UX-2.4
+   ===================================================== */
+
 body:not(.topology-view) .stitch-scenario-history {
-    flex: 0 0 102px;
+    flex: 0 0 auto;
     min-height: 0;
+
     display: flex;
     flex-direction: column;
-    border-top: 1px solid #e4e1e6;
-    background: #fff
+
+    border-top: 1px solid var(--studio-border);
+    background: var(--studio-canvas);
 }
 
 .stitch-history-heading {
     flex: 0 0 auto;
+
     padding: 7px 10px;
-    background: #f6f2f7;
-    border-bottom: 1px solid #e4e1e6;
+
+    background: var(--studio-surface);
+    border-bottom: 1px solid var(--studio-border);
+
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    font: 700 9px "JetBrains Mono", monospace
+
+    font: 700 9px var(--studio-font-mono);
 }
 
 .stitch-history-items {
     overflow-y: auto;
+
     min-height: 0;
-    font: 10px/1.5 "JetBrains Mono", monospace
+    max-height: 144px;
+
+    scrollbar-width: thin;
+
+    font: 10px/1.5 var(--studio-font-mono);
 }
 
 .stitch-history-items > div {
     padding: 5px 10px;
     border-bottom: 1px solid #efedf0;
+
     display: flex;
     justify-content: space-between;
-    gap: 8px
+
+    gap: var(--studio-space-sm);
 }
 
 .stitch-history-items .stitch-history-empty {
-    color: #8a8b90
+    color: var(--studio-muted);
 }
 
 .stitch-history-items .stitch-history-ok {
-    color: #087c56
+    color: var(--studio-improvement);
 }
 
 .stitch-history-items .stitch-history-error {
-    color: #a63838
-}
-
-body:not(.topology-view) .stitch-right-trace {
-    flex-basis: 125px
-}
-
-body:not(.topology-view) .stitch-right-kpis .metric strong {
-    font-size: 19px !important
-}
-
-@media (max-width: 700px) {
-    body:not(.topology-view) .stitch-scenario-history {
-        flex-basis: 110px
-    }
+    color: var(--studio-regression);
 }

@@ -70,64 +70,159 @@
     vector-effect: non-scaling-stroke;
 }
 
+
+/* Compact scenario result browser */
+
 .result-browser-toolbar {
     display: flex;
-    align-items: end;
-    gap: 12px;
+    align-items: center;
     flex-wrap: wrap;
-    margin: 16px 0 10px;
+
+    gap: var(--studio-space-sm);
+    margin: 12px 0 8px;
 }
 
 .result-browser-toolbar label {
     margin: 0;
-    flex: 1 1 180px;
+    flex: 0 0 auto;
+
+    color: var(--studio-muted);
+    font: 500 10px/1.4 var(--studio-font-mono);
+    text-transform: uppercase;
 }
 
 .result-browser-toolbar select {
+    flex: 0 1 190px;
     width: auto;
-    min-width: 190px;
-    flex: 1 1 190px;
+    min-width: 0;
+    min-height: 30px;
+
+    padding: 5px 8px;
+
+    color: var(--studio-text);
+    background: var(--studio-canvas);
+
+    border: 1px solid var(--studio-border-strong);
+    border-radius: 0;
+
+    font: 11px var(--studio-font-mono);
 }
 
 .result-browser-count {
-    color: #91a4c2;
-    font-size: 11px;
+    margin-left: auto;
+
+    color: var(--studio-muted);
+    font: 10px var(--studio-font-mono);
 }
+
+
+/* Bounded result list */
 
 .bounded-result-list {
     display: grid;
-    gap: 7px;
+    gap: 0;
+
+    border: 1px solid var(--studio-border);
+}
+
+.bounded-result-list .bottleneck-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+
+    margin: 0;
+    padding: 8px 12px;
+
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
+    border: 0;
+    border-bottom: 1px solid var(--studio-border);
+    border-left: 3px solid transparent;
+    border-radius: 0;
+
+    font: 11px/1.5 var(--studio-font-mono);
+    text-align: left;
+}
+
+.bounded-result-list .bottleneck-row:last-child {
+    border-bottom: 0;
+}
+
+.bounded-result-list .bottleneck-row:hover {
+    background: var(--studio-surface);
+    border-color: var(--studio-border);
 }
 
 .bounded-result-list .bottleneck-row[aria-pressed="true"] {
-    background: #203f66;
-    border-color: #4c93ff;
+    background: var(--studio-surface-active);
+    border-left-color: var(--studio-primary);
 }
+
+.bounded-result-list .bottleneck-row:focus-visible {
+    outline: 1px solid var(--studio-primary);
+    outline-offset: -2px;
+}
+
+.bounded-result-list .bottleneck-row strong {
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Pagination */
 
 .result-browser-pager {
     display: flex;
     align-items: center;
-    gap: 8px;
     flex-wrap: wrap;
-    margin-top: 12px;
+
+    gap: var(--studio-space-sm);
+    margin-top: var(--studio-space-sm);
 }
 
 .result-browser-pager span {
-    color: #91a4c2;
-    font-size: 11px;
+    color: var(--studio-muted);
+    font: 10px var(--studio-font-mono);
 }
 
-.result-page-button, .result-expand-button {
+.result-page-button,
+.result-expand-button {
     width: auto;
-    margin-top: 0;
-    padding: 8px 12px;
-    font-size: 12px;
+    min-height: 28px;
+
+    margin: 0;
+    padding: 5px 9px;
+
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
+    border: 1px solid var(--studio-border-strong);
+    border-radius: 0;
+
+    font: 10px var(--studio-font-mono);
+}
+
+.result-page-button:hover:not(:disabled),
+.result-expand-button:hover:not(:disabled) {
+    background: var(--studio-surface);
+    border-color: var(--studio-primary);
 }
 
 .result-page-button:disabled {
-    opacity: .38;
+    opacity: .4;
     cursor: default;
 }
+
+.result-expand-button {
+    margin-left: auto;
+}
+
 
 #jeylan-composite-results {
     order: 0;
@@ -161,4 +256,20 @@
     .topology-toolbar span {
         flex-basis: 100%;
     }
+}
+/* Semantic N-1 outcome indicators */
+
+#n1-failure-ranking
+[data-outcome-status="disconnected"] strong {
+    color: var(--studio-regression);
+}
+
+#n1-failure-ranking
+[data-outcome-status="execution_failed"] strong {
+    color: var(--studio-regression);
+}
+
+#n1-failure-ranking
+[data-outcome-status="success"] strong {
+    color: var(--studio-text);
 }

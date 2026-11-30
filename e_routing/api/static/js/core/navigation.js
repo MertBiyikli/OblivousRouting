@@ -23,4 +23,6 @@ function switchStudioView(view) {
         $('nav-' + name).setAttribute('aria-pressed', String(active));
     }
     if (topologyActive) updateTopologyInspector();
+
+    syncJeylanPlacement(view);
 }

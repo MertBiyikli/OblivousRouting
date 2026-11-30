@@ -8,13 +8,13 @@
         if (!svg) return;
         svg.querySelectorAll('.stitch-commodity-overlay').forEach(e => e.remove());
         if (!pair) return;
-        const circles = [...svg.querySelectorAll('circle')];
-        const vertices = new Map();
-        circles.forEach(c => {
-            const t = c.querySelector('title')?.textContent || '';
-            const match = /^Vertex\s+(\d+)/.exec(t);
-            if (match) vertices.set(Number(match[1]), c);
-        });
+        const vertices = new Map(
+            [...svg.querySelectorAll('[data-vertex-id]')]
+                .map(node => [
+                    Number(node.dataset.vertexId),
+                    node
+                ])
+        );
         const missing = [pair.source, pair.target].filter(id => !vertices.has(id));
         if (missing.length) {
             $('flow-pair-status').textContent = 'Vertex not present in displayed topology: ' + missing.join(', ');
@@ -22,7 +22,11 @@
         }
         const ns = 'http://www.w3.org/2000/svg';
         [[pair.source, 'SOURCE'], [pair.target, 'TARGET']].forEach(([id, role]) => {
-            const c = vertices.get(id), x = Number(c.getAttribute('cx')), y = Number(c.getAttribute('cy'));
+            const node = vertices.get(id);
+
+            const x = Number(node.dataset.x);
+            const y = Number(node.dataset.y);
+            
             const ring = document.createElementNS(ns, 'circle');
             ring.setAttribute('cx', x);
             ring.setAttribute('cy', y);

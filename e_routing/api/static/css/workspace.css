@@ -59,9 +59,17 @@ body.topology-view .stitch-workspace-ribbon {
 }
 
 body:not(.topology-view) .layout {
-    grid-template-columns:minmax(360px, 40%) minmax(0, 60%) !important;
-    height: calc(100dvh - 104px);
-    min-height: 500px !important;
+    grid-template-columns:
+        var(--studio-sidebar-width)
+        minmax(0, 1fr) !important;
+
+    height: calc(
+            100dvh
+            - var(--studio-header-height)
+            - var(--studio-analysis-ribbon-height)
+    );
+
+    min-height: 0 !important;
     overflow: hidden;
 }
 
@@ -221,7 +229,7 @@ body:not(.topology-view) .workspace {
     background: #fff !important;
 }
 
-body:not(.topology-view) .workspace > .graph-panel + .metrics {
+body:not(.topology-view) .workspace > .stitch-right-kpis {
     order: -2;
 }
 
@@ -335,8 +343,6 @@ body:not(.topology-view) .graph-panel .topology-toolbar-caption {
 }
 
 body:not(.topology-view) .graph-panel .graph-wrap {
-    height: clamp(340px, 52vh, 650px) !important;
-    min-height: 340px !important;
     background-color: #fff !important;
     background-image: linear-gradient(#f4f2f5 1px, transparent 1px), linear-gradient(90deg, #f4f2f5 1px, transparent 1px) !important;
     background-size: 36px 36px !important;
@@ -401,10 +407,6 @@ body.topology-view .stitch-mesh-toolbar, body.topology-view .stitch-trace-headin
 }
 
 @media (max-width: 900px) {
-    body:not(.topology-view) .layout {
-        grid-template-columns:minmax(300px, 42%) minmax(0, 58%) !important;
-    }
-
     .stitch-ribbon-meta {
         display: none;
     }
@@ -437,18 +439,11 @@ body.topology-view .stitch-mesh-toolbar, body.topology-view .stitch-trace-headin
         flex-wrap: wrap;
         gap: 8px;
     }
-
-    body:not(.topology-view) .graph-panel .graph-wrap {
-        height: 340px !important;
-    }
 }
 
-@media (min-width: 701px) {
-    body:not(.topology-view) .layout {
-        grid-template-columns:minmax(0, 5fr) minmax(0, 7fr) !important;
-        height: calc(100vh - 104px) !important;
-    }
-}
+
+
+
 
 .stitch-workspace-disclosure {
     border: 1px solid #e4e1e6;
@@ -481,4 +476,135 @@ body.topology-view .stitch-mesh-toolbar, body.topology-view .stitch-trace-headin
 
 .stitch-workspace-disclosure #workspace-summary {
     margin: 0 10px 10px;
+}
+
+
+/* UX-1.1: Active workspace configuration */
+
+.workspace-configuration-details {
+    display: grid;
+    gap: var(--studio-space-md);
+    padding: 0 var(--studio-space-sm)
+    var(--studio-space-sm);
+}
+
+.workspace-configuration-group {
+    min-width: 0;
+    display: grid;
+    gap: var(--studio-space-xs);
+
+    padding-top: var(--studio-space-sm);
+    border-top: 1px solid var(--studio-border);
+}
+
+.workspace-configuration-group h4 {
+    margin: 0;
+    color: var(--studio-muted);
+
+    font: 500 10px/1.4 var(--studio-font-mono);
+    letter-spacing: 0.025em;
+}
+
+body:not(.topology-view)
+.stitch-native-side
+.workspace-configuration-group .result-info {
+    margin: 0;
+    padding: var(--studio-space-sm);
+
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: var(--studio-radius);
+
+    font-size: 10px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+#traffic-overrides > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-sm);
+
+    padding: var(--studio-space-xs) 0;
+}
+
+#traffic-overrides > div + div {
+    border-top: 1px solid var(--studio-border);
+}
+
+/* UX-1.2: Structured workspace readouts */
+
+.workspace-config-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-width: 0;
+    gap: var(--studio-space-sm);
+    padding: 6px 8px;
+
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
+    font: 11px/1.5 var(--studio-font-mono);
+}
+
+.workspace-config-row strong {
+    flex-shrink: 0;
+
+    color: var(--studio-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.workspace-config-row + .workspace-config-row {
+    border-top: 1px solid var(--studio-border);
+}
+
+.workspace-config-label {
+    margin-top: var(--studio-space-xs);
+
+    color: var(--studio-muted);
+    font: 10px/1.4 var(--studio-font-mono);
+}
+
+.workspace-config-help {
+    color: var(--studio-muted);
+    font: 10px/1.5 var(--studio-font-body);
+}
+
+#upgrades .workspace-config-row {
+    padding: 4px 0;
+    background: transparent;
+}
+
+#workspace-failure-config[hidden] {
+    display: none !important;
+}
+
+/* Neutral and utilization graph presentation */
+
+.studio-neutral-legend,
+.studio-utilization-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.studio-utilization-legend {
+    display: none;
+}
+
+body.studio-show-utilization .studio-neutral-legend {
+    display: none;
+}
+
+body.studio-show-utilization .studio-utilization-legend {
+    display: flex;
+}
+
+body.studio-show-utilization svg .studio-physical-edge {
+    --studio-edge-paint: var(--studio-utilization-color);
 }

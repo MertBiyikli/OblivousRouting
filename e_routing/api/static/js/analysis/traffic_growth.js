@@ -33,7 +33,7 @@ function trafficPercent(value) {
     return Number.isFinite(value) ? `${value >= 0 ? '+' : ''}${(100 * value).toFixed(2)}%` : 'N/A';
 }
 
-function renderTrafficReport(report) {
+function renderTrafficReport(report, workspace = null) {
     setAnalysisMetricLabels('traffic_growth');
     const baseline = report.baseline;
     const modified = report.modified;
@@ -67,7 +67,9 @@ function renderTrafficReport(report) {
     $('overloaded').textContent = String(lastLinks.filter(link => link.utilization > 1).length);
     $('count').textContent = String(lastLinks.length);
 
-    drawGraph(lastLinks);
+    drawGraph(lastLinks, {
+        workspace
+    });
     renderBottleneckRanking(lastLinks);
 
     const panel = $('scenario-analysis');
@@ -221,7 +223,7 @@ async function executeTrafficGrowthUI() {
 
         if (!stillCurrent()) return;
 
-        renderTrafficReport(report);
+        renderTrafficReport(report, workspace);
         activateJeylanContext(networkId, analysisId, 'traffic_growth');
 
         $('evidence').textContent = `Traffic analysis: ${analysisId} · ` + `Network: ${networkId} · Mode: fixed_routing`;

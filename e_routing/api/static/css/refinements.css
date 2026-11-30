@@ -73,14 +73,3 @@ body:not(.topology-view) .stitch-parameter-content {
     padding: 0 10px 10px;
 }
 
-body:not(.topology-view) #traffic-config:not([hidden]) {
-    display: grid !important;
-    grid-template-columns:repeat(3, minmax(0, 1fr)) !important;
-    align-items: end;
-}
-
-@media (max-width: 650px) {
-    body:not(.topology-view) #traffic-config:not([hidden]) {
-        grid-template-columns:1fr !important;
-    }
-}

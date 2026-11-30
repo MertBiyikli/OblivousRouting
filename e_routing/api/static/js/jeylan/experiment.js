@@ -65,6 +65,7 @@ async function displayJeylanAnalysisResult({
                                                analysisId,
                                                analysisType,
                                                report,
+                                               workspace = null,
                                                stillCurrent
                                            }) {
     if (!stillCurrent()) return;
@@ -86,6 +87,7 @@ async function displayJeylanAnalysisResult({
             networkId,
             scenarioId: analysisId,
             report,
+            workspace,
             updateInterpretation: false,
             stillCurrent
         });
@@ -98,7 +100,7 @@ async function displayJeylanAnalysisResult({
             throw new Error('Traffic report has no link measurements');
         }
 
-        renderTrafficReport(report);
+        renderTrafficReport(report, workspace);
 
     } else if (analysisType === 'n1_resilience') {
         if (
@@ -128,7 +130,10 @@ async function displayJeylanAnalysisResult({
         $('topology').textContent =
             'Network topology · N−1 baseline';
 
-        drawGraph(lastLinks);
+        drawGraph(lastLinks, {
+            baselineLinks: baseline.links,
+            workspace
+        });
         renderBottleneckRanking(lastLinks);
 
         renderN1Analysis(report, outcome => {
@@ -142,15 +147,22 @@ async function displayJeylanAnalysisResult({
 
             const links = successful
                 ? outcome.reoptimized.links
-                : baseline.links.filter(
-                    link => link.edge_id !== outcome.edge_id
+                : topologyReferenceOnlyLinks(
+                    baseline.links,
+                    outcome.edge_id
                 );
 
             lastLinks = links;
 
             drawGraph(links, {
                 baselineLinks: baseline.links,
-                failedIds: [outcome.edge_id]
+                failedIds: [outcome.edge_id],
+
+                criticalIds: outcome.status === 'disconnected'
+                    ? [outcome.edge_id]
+                    : [],
+
+                workspace
             });
 
             renderBottleneckRanking(links);
@@ -232,15 +244,33 @@ async function displayJeylanAnalysisResult({
 
         lastLinks = successful
             ? modified.links
-            : baseline.links.filter(
-                link => link.edge_id !== failedId
+            : topologyReferenceOnlyLinks(
+                baseline.links,
+                failedId
             );
+
 
         selectedLinkId = failedId;
 
+        const disconnectedReport =
+            report.schema_version === '1.3' &&
+            report.scenario_kind === 'link_failure' &&
+            report.solver_results.length > 0 &&
+            report.solver_results.every(result =>
+                result?.baseline &&
+                result.reoptimized === null &&
+                result.comparison === null
+            );
+
         drawGraph(lastLinks, {
             baselineLinks: baseline.links,
-            failedIds: [failedId]
+            failedIds: [failedId],
+
+            criticalIds: disconnectedReport
+                ? [failedId]
+                : [],
+
+            workspace
         });
 
         renderBottleneckRanking(lastLinks);

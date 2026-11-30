@@ -25,6 +25,7 @@ async function executeN1UI() {
     $('scenario-analysis').replaceChildren();
 
     $('graph').replaceChildren();
+    window.stitchTopologyWorkspace = null;
     $('empty').hidden = false;
     $('empty').textContent = 'Analyzing independent link failures…';
     $('large-network-analysis').hidden = true;
@@ -43,6 +44,7 @@ async function executeN1UI() {
         $(id).textContent = '—';
     }
 
+    const workspaceSnapshot = currentWorkspaceSnapshot();
     try {
         const base = `/api/v1/networks/${encodeURIComponent(networkId)}` + `/analyses/n1`;
 
@@ -52,7 +54,7 @@ async function executeN1UI() {
                 execution_mode: executionMode,
                 demand_model: $('demand').value,
                 seed: 42,
-                workspace: currentWorkspaceSnapshot()
+                workspace: workspaceSnapshot
             })
         });
 
@@ -114,12 +116,22 @@ async function executeN1UI() {
                     baseline_capacity: previous?.capacity ?? null,
                     utilization_change: previous ? link.utilization - previous.utilization : null
                 };
-            }) : baseline.links.filter(link => link.edge_id !== outcome.edge_id);
+            }): topologyReferenceOnlyLinks(
+                baseline.links,
+                outcome.edge_id
+            );
 
             lastLinks = links;
 
             drawGraph(links, {
-                baselineLinks: baseline.links, failedIds: [outcome.edge_id]
+                baselineLinks: baseline.links,
+                failedIds: [outcome.edge_id],
+
+                criticalIds: outcome.status === 'disconnected'
+                    ? [outcome.edge_id]
+                    : [],
+
+                workspace: workspaceSnapshot
             });
 
             $('failure-legend').hidden = false;

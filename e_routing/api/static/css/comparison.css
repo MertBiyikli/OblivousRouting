@@ -74,42 +74,135 @@ body.topology-view.stitch-mode-difference #stitch-compare-canvas {
     background-size: 16px 16px
 }
 
-body.topology-view.stitch-mode-difference #graph line.stitch-delta-strong-improvement {
-    stroke: #087345 !important;
-    stroke-width: 4 !important;
+
+
+/* =====================================================
+   UX-3.4a — Comparative edge rendering
+   ===================================================== */
+
+/* Strong improvement */
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-strong-improvement {
+    stroke: #005236 !important;
+
+    stroke-width:
+            var(--studio-delta-width, 2.5px) !important;
+
     stroke-opacity: 1 !important;
+    stroke-dasharray: none !important;
 }
 
-body.topology-view.stitch-mode-difference #graph line.stitch-delta-improvement {
-    stroke: #4cba7c !important;
-    stroke-width: 3.5 !important;
+
+/* Moderate improvement */
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-improvement {
+    stroke: #009668 !important;
+
+    stroke-width:
+            var(--studio-delta-width, 1.8px) !important;
+
     stroke-opacity: 1 !important;
+    stroke-dasharray: none !important;
 }
 
-body.topology-view.stitch-mode-difference #graph line.stitch-delta-neutral {
-    stroke: #a3a3a3 !important;
-    stroke-width: 2 !important;
-    stroke-opacity: .7 !important;
-}
 
-body.topology-view.stitch-mode-difference #graph line.stitch-delta-slight-worsening {
-    stroke: #e3b23f !important;
-    stroke-width: 3.5 !important;
+/* Approximately unchanged */
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-neutral {
+    stroke: var(--studio-edge-neutral) !important;
+
+    stroke-width: 1.3px !important;
     stroke-opacity: 1 !important;
+    stroke-dasharray: none !important;
 }
 
-body.topology-view.stitch-mode-difference #graph line.stitch-delta-strong-worsening {
-    stroke: #d64545 !important;
-    stroke-width: 4 !important;
+
+/* Regressions — dark red and dashed */
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-slight-worsening,
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-strong-worsening {
+    stroke: #991b1b !important;
+
+    stroke-width:
+            var(--studio-delta-width, 2px) !important;
+
     stroke-opacity: 1 !important;
+    stroke-dasharray: 6 4 !important;
 }
 
-body.topology-view.stitch-mode-difference #graph line.stitch-delta-failed {
-    stroke: #555 !important;
-    stroke-width: 3 !important;
+
+/* Explicit physical link failure */
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-failed {
+    stroke: var(--studio-edge-modified) !important;
+
+    stroke-width: 2.4px !important;
     stroke-dasharray: 7 4 !important;
     stroke-opacity: 1 !important;
 }
+
+
+/* Missing comparative evidence */
+
+body.topology-view:is(
+    .stitch-mode-compare,
+    .stitch-mode-difference
+)
+#graph line.stitch-delta-unavailable {
+    stroke: var(--studio-neutral) !important;
+
+    stroke-width: 1.5px !important;
+    stroke-dasharray: 1 4 !important;
+    stroke-linecap: round;
+    stroke-opacity: 1 !important;
+}
+
+
+/* Neutral reference graph in Compare */
+
+body.topology-view.stitch-mode-compare
+#stitch-baseline-graph line.studio-physical-edge {
+    stroke: var(--studio-edge-neutral) !important;
+
+    stroke-width: 1.3px !important;
+    stroke-opacity: 1 !important;
+    stroke-dasharray: none !important;
+}
+
+body.topology-view.stitch-mode-compare
+#stitch-baseline-graph
+line[data-capacity-modified="true"] {
+    stroke: var(--studio-edge-modified) !important;
+
+    stroke-width: 2.4px !important;
+}
+
+
 
 body.topology-view #stitch-baseline-graph line {
     stroke: #a4a2a8;
@@ -128,12 +221,78 @@ body.topology-view #stitch-baseline-graph text {
     font: 10px "JetBrains Mono", monospace
 }
 
-body.topology-view .stitch-delta-label {
-    font: 700 10px "JetBrains Mono", monospace;
-    paint-order: stroke;
-    stroke: #fff;
-    stroke-width: 3px;
-    pointer-events: none
+/* UX-3.2b: Difference annotation boxes */
+
+body.topology-view #graph .stitch-delta-label,
+body.topology-view #graph .stitch-delta-label * {
+    pointer-events: none !important;
+}
+
+body.topology-view #graph .stitch-delta-label {
+    stroke: none;
+}
+
+
+body.topology-view
+#graph .stitch-delta-label .studio-delta-detail {
+    fill: var(--studio-muted) !important;
+
+    font: 7.5px var(--studio-font-mono) !important;
+
+    stroke: none !important;
+}
+
+body.topology-view
+#graph .stitch-delta-label .studio-delta-detail {
+    fill: var(--studio-muted) !important;
+
+    font: 9px var(--studio-font-mono) !important;
+
+    stroke: none;
+}
+
+body:not(.studio-show-deltas)
+#graph .stitch-delta-label:not(.studio-critical-label) {
+    display: none !important;
+}
+
+body:not(.topology-view) #graph .stitch-delta-label {
+    display: none !important;
+}
+
+body.topology-view
+#graph .studio-delta-value[fill="#991b1b"] {
+    fill: #991b1b !important;
+}
+
+body.topology-view
+#graph .studio-delta-value[fill="#005236"] {
+    fill: var(--studio-improvement) !important;
+}
+
+body.topology-view
+#graph .studio-delta-value[fill="#ba1a1a"] {
+    fill: var(--studio-regression) !important;
+}
+
+body.topology-view
+#graph .studio-delta-value[fill="#47464a"] {
+    fill: var(--studio-edge-modified) !important;
+}
+
+body.topology-view
+#graph .stitch-delta-label .studio-delta-value {
+    font: 600 11px/1 var(--studio-font-mono) !important;
+
+    stroke: none !important;
+}
+
+body.topology-view
+#graph .stitch-delta-label .studio-delta-detail {
+    font: 10px/1 var(--studio-font-mono) !important;
+
+    fill: var(--studio-muted) !important;
+    stroke: none !important;
 }
 
 body.topology-view #stitch-topology-canvas-legend {
@@ -146,4 +305,20 @@ body.topology-view #stitch-topology-canvas-legend {
     body.topology-view .stitch-compare-pane-label {
         font-size: 7px !important
     }
+}
+/* Consistent selection across all topology edge patterns */
+
+body.topology-view
+:is(#graph, #stitch-baseline-graph)
+line.studio-physical-edge.topology-multi-selected:not(.stitch-filtered-out) {
+    stroke-width: max(
+            3.5px,
+            calc(var(--studio-delta-width, 1.3px) + 0.8px)
+    ) !important;
+
+    stroke-opacity: 1 !important;
+
+    filter: drop-shadow(
+            0 0 0.8px rgba(25, 25, 28, 0.85)
+    ) !important;
 }

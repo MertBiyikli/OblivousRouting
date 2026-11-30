@@ -9,10 +9,7 @@ $('jeylan-mode-ask').addEventListener('click', () => {
     setJeylanMode('ask');
 });
 
-$('jeylan-mode-experiment').addEventListener(
-    'click',
-    () => setJeylanMode('experiment')
-);
+$('jeylan-mode-experiment').addEventListener('click', () => setJeylanMode('experiment'));
 
 const upgrades = new Map();
 let lastLinks = [];
@@ -56,26 +53,20 @@ $('topology-jeylan-toggle').addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' &&
-        document.body.classList.contains('jeylan-open')) {
+    if (event.key === 'Escape' && document.body.classList.contains('jeylan-open')) {
         setJeylanOpen(false, {focus: true});
     }
 });
 
+syncJeylanPlacement('analysis');
 setJeylanOpen(false);
 
 window.stitchGetTopologyLinks = () => topologyDisplayedLinks.map(link => ({...link}));
 window.stitchGetSelectedIds = () => [...topologySelectedIds];
 
-$('nav-topology').addEventListener(
-    'click',
-    () => switchStudioView('topology')
-);
+$('nav-topology').addEventListener('click', () => switchStudioView('topology'));
 
-$('nav-analysis').addEventListener(
-    'click',
-    () => switchStudioView('analysis')
-);
+$('nav-analysis').addEventListener('click', () => switchStudioView('analysis'));
 
 $('topology-clear-selection').addEventListener('click', () => {
     topologySelectedIds.clear();
@@ -92,9 +83,7 @@ $('topology-ask-jeylan').addEventListener('click', () => {
     setJeylanOpen(true);
     setJeylanMode('ask');
     const ids = [...topologySelectedIds].sort((a, b) => a - b);
-    $('jeylan-question').value = ids.length === 1
-        ? `Analyze physical edge ${ids[0]} using measurements from the displayed persisted analysis. Distinguish load/utilization from verified N-1 failure effects.`
-        : `Compare physical edges ${ids.join(', ')} using verified measurements from the displayed persisted analysis. Distinguish load/utilization from measured N-1 failure effects.`;
+    $('jeylan-question').value = ids.length === 1 ? `Analyze physical edge ${ids[0]} using measurements from the displayed persisted analysis. Distinguish load/utilization from verified N-1 failure effects.` : `Compare physical edges ${ids.join(', ')} using verified measurements from the displayed persisted analysis. Distinguish load/utilization from measured N-1 failure effects.`;
     if (activeAnalysisContext) {
         $('jeylan-question').focus();
     } else {
@@ -117,18 +106,7 @@ $('traffic-add').addEventListener('click', () => {
     const target = Number($('traffic-target').value);
     const factor = Number($('traffic-factor').value);
 
-    if (
-        $('traffic-source').value.trim() === '' ||
-        $('traffic-target').value.trim() === '' ||
-        !Number.isSafeInteger(source) ||
-        !Number.isSafeInteger(target) ||
-        source < 0 ||
-        target < 0 ||
-        source === target ||
-        !Number.isFinite(factor) ||
-        factor <= 0 ||
-        factor > 1000
-    ) {
+    if ($('traffic-source').value.trim() === '' || $('traffic-target').value.trim() === '' || !Number.isSafeInteger(source) || !Number.isSafeInteger(target) || source < 0 || target < 0 || source === target || !Number.isFinite(factor) || factor <= 0 || factor > 1000) {
         showError('Enter distinct nonnegative node IDs and a valid multiplier.');
         return;
     }
@@ -152,51 +130,32 @@ $('jeylan-ask').addEventListener('click', async () => {
 
     const context = activeAnalysisContext;
     const generation = networkGeneration;
-    const selectedEdgeIds = topologySelectedIds.size
-        ? [...topologySelectedIds].sort((a, b) => a - b)
-        : (selectedLinkId === null ? [] : [selectedLinkId]);
-    const selectedEdgeId = selectedEdgeIds.length === 1
-        ? selectedEdgeIds[0] : null;
+    const selectedEdgeIds = topologySelectedIds.size ? [...topologySelectedIds].sort((a, b) => a - b) : (selectedLinkId === null ? [] : [selectedLinkId]);
+    const selectedEdgeId = selectedEdgeIds.length === 1 ? selectedEdgeIds[0] : null;
     // For N−1, distinguish the currently displayed failure
     // from the physical links selected for comparison.
-    const failedEdgeId = context.analysisType === 'n1_resilience'
-        ? topologyFailureEdgeId : null;
+    const failedEdgeId = context.analysisType === 'n1_resilience' ? topologyFailureEdgeId : null;
 
-    const stillCurrent = () =>
-        generation === networkGeneration &&
-        activeAnalysisContext === context &&
-        $('network').value === context.networkId &&
-        $('analysis-type').value === context.analysisType;
+    const stillCurrent = () => generation === networkGeneration && activeAnalysisContext === context && $('network').value === context.networkId && $('analysis-type').value === context.analysisType;
 
     jeylanBusy = true;
     $('jeylan-ask').disabled = true;
-    $('jeylan-status').textContent =
-        'Jeylan is examining the analysis evidence…';
+    $('jeylan-status').textContent = 'Jeylan is examining the analysis evidence…';
 
     try {
-        const result = await askAnalysisJeylan(
-            context,
-            question,
-            selectedEdgeId,
-            selectedEdgeIds,
-            failedEdgeId
-        );
+        const result = await askAnalysisJeylan(context, question, selectedEdgeId, selectedEdgeIds, failedEdgeId);
 
         if (!stillCurrent()) return;
 
         renderJeylanAnswer(result.answer);
 
-        const ids = Array.isArray(result.evidence)
-            ? result.evidence.map(item => item.id).join(', ')
-            : 'Unavailable';
+        const ids = Array.isArray(result.evidence) ? result.evidence.map(item => item.id).join(', ') : 'Unavailable';
 
-        $('jeylan-status').textContent =
-            `Evidence: ${ids} · Analysis: ${context.analysisId}`;
+        $('jeylan-status').textContent = `Evidence: ${ids} · Analysis: ${context.analysisId}`;
 
     } catch (error) {
         if (stillCurrent()) {
-            $('jeylan-status').textContent =
-                error.message || 'Jeylan is unavailable.';
+            $('jeylan-status').textContent = error.message || 'Jeylan is unavailable.';
         }
 
     } finally {
@@ -219,9 +178,7 @@ $('jeylan-question').addEventListener('keydown', event => {
 $('ask-selected-link').addEventListener('click', () => {
     const link = lastLinks.find(item => item.edge_id === selectedLinkId);
     if (!link || !activeAnalysisContext) return;
-    $('jeylan-question').value =
-        `Explain this link's recorded load/capacity ratio, whether it is overloaded, ` +
-        `what the scenario does and does not establish, and what to investigate next.`;
+    $('jeylan-question').value = `Explain this link's recorded load/capacity ratio, whether it is overloaded, ` + `what the scenario does and does not establish, and what to investigate next.`;
     $('jeylan-question').focus();
 });
 
@@ -247,8 +204,7 @@ $('demand').addEventListener('change', () => {
     // Clear the previous topology visualization.
     $('graph').replaceChildren();
     $('empty').hidden = false;
-    $('empty').textContent =
-        'Demand model changed. Run an analysis to update the topology.';
+    $('empty').textContent = 'Demand model changed. Run an analysis to update the topology.';
 
     $('large-network-analysis').hidden = true;
     $('bottleneck-list').replaceChildren();
@@ -258,17 +214,7 @@ $('demand').addEventListener('change', () => {
     $('selected').textContent = 'No link selected.';
 
     // Clear numerical results from the previous demand model.
-    for (const id of [
-        'congestion',
-        'overloaded',
-        'count',
-        'baseline-congestion',
-        'scenario-congestion',
-        'congestion-delta',
-        'reference-congestion',
-        'upgraded-congestion',
-        'capacity-improvement'
-    ]) {
+    for (const id of ['congestion', 'overloaded', 'count', 'baseline-congestion', 'scenario-congestion', 'congestion-delta', 'reference-congestion', 'upgraded-congestion', 'capacity-improvement']) {
         $(id).textContent = '—';
     }
 
@@ -276,13 +222,9 @@ $('demand').addEventListener('change', () => {
     $('capacity-improvement').style.color = '';
 
     // Previous scenario evidence is no longer current.
-    $('evidence').textContent =
-        `Demand model changed to ${$('demand').value}. ` +
-        'Run an analysis to generate new results.';
+    $('evidence').textContent = `Demand model changed to ${$('demand').value}. ` + 'Run an analysis to generate new results.';
 
-    $('interpretation').textContent =
-        'The previous results were computed using a different ' +
-        'demand model. Run the analysis again.';
+    $('interpretation').textContent = 'The previous results were computed using a different ' + 'demand model. Run the analysis again.';
 
     $('status').textContent = 'Ready';
 
@@ -291,8 +233,7 @@ $('demand').addEventListener('change', () => {
     $('jeylan-question').disabled = true;
     $('jeylan-ask').disabled = true;
     $('ask-selected-link').disabled = true;
-    $('jeylan-status').textContent =
-        'Run an analysis before asking Jeylan.';
+    $('jeylan-status').textContent = 'Run an analysis before asking Jeylan.';
 
     clearError();
 });
@@ -301,21 +242,16 @@ $('demand').addEventListener('change', () => {
 $('add').addEventListener('click', () => {
     const id = Number($('edge').value);
 
-    const factor = Number(
-        $('factor').value.trim().replace(',', '.')
-    );
+    const factor = Number($('factor').value.trim().replace(',', '.'));
     if ($('edge').value === '' || !Number.isInteger(id) || id < 0 || !Number.isFinite(factor) || factor < 1 || factor > 100) {
         showError('Enter a nonnegative integer edge ID and a capacity factor between 1 and 100.');
         return
     }
     clearError();
-    upgrades.set(id, factor);
-    $('upgrades').textContent = upgrades.size
-        ? 'Applied upgrades: ' +
-        [...upgrades].map(([edge, factor]) =>
-            `Edge ${edge} ×${factor}`).join(' · ')
-        : 'Applied upgrades: none';
 
+    upgrades.set(id, factor);
+
+    renderCapacityUpgrades();
     refreshWorkspaceSummary();
 });
 
@@ -329,12 +265,16 @@ const GRAPH_BOUNDS = {width: 720, height: 340};
 let layoutCache = {key: null, positions: null};
 let graphView = {x: 0, y: 0, width: 720, height: 340};
 
-$('topology-zoom-in').addEventListener('click', () => zoomGraph(.75,
-    graphView.x + graphView.width / 2, graphView.y + graphView.height / 2));
-$('topology-zoom-out').addEventListener('click', () => zoomGraph(1.3,
-    graphView.x + graphView.width / 2, graphView.y + graphView.height / 2));
+$('topology-zoom-in').addEventListener('click', () => zoomGraph(.75, graphView.x + graphView.width / 2, graphView.y + graphView.height / 2));
+$('topology-zoom-out').addEventListener('click', () => zoomGraph(1.3, graphView.x + graphView.width / 2, graphView.y + graphView.height / 2));
 $('topology-reset-view').addEventListener('click', resetGraphView);
 
+
+$('graph-utilization-toggle').addEventListener('click', () => {
+    const enabled = document.body.classList.toggle('studio-show-utilization');
+
+    $('graph-utilization-toggle').setAttribute('aria-pressed', String(enabled));
+});
 const graphSvg = $('graph');
 const baselineSvg = $('stitch-baseline-graph');
 
@@ -342,6 +282,12 @@ let graphPan = null;
 
 attachGraphNavigation(graphSvg);
 attachGraphNavigation(baselineSvg);
+
+const graphPresentationObserver = new ResizeObserver(scheduleGraphPresentation);
+
+[graphSvg, baselineSvg, $('stitch-inspector-stack')].filter(Boolean).forEach(element => {
+    graphPresentationObserver.observe(element);
+});
 
 
 $('run').addEventListener('click', async () => {
@@ -352,10 +298,7 @@ $('run').addEventListener('click', async () => {
     }
     try {
         workspace = currentWorkspaceSnapshot();
-        validateAnalysisCompatibility(
-            $('analysis-type').value,
-            workspace
-        );
+        validateAnalysisCompatibility($('analysis-type').value, workspace);
     } catch (error) {
         showError(error.message);
         return;
@@ -385,17 +328,13 @@ $('run').addEventListener('click', async () => {
 // Capture the validated workspace exactly once.
     const workspaceSnapshot = workspace;
 
-    const scenarioId = 'capacity-' +
-        (globalThis.crypto?.randomUUID?.() ||
-            String(Date.now()) + Math.random().toString(36).slice(2))
-            .replace(/[^A-Za-z0-9_-]/g, '');
+    const scenarioId = 'capacity-' + (globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2))
+        .replace(/[^A-Za-z0-9_-]/g, '');
 
 // Workspace modifications define the demand baseline.
 // Selected capacity upgrades are separate analysis events.
     const payload = {
-        scenario_id: scenarioId,
-        scenario_kind: 'capacity_upgrade',
-        demand_model: $('demand').value,
+        scenario_id: scenarioId, scenario_kind: 'capacity_upgrade', demand_model: $('demand').value,
 
         workspace: {
             demand_scale: workspaceSnapshot.demand_scale,
@@ -403,12 +342,9 @@ $('run').addEventListener('click', async () => {
             capacity_upgrades: []
         },
 
-        capacity_upgrades: workspaceSnapshot.capacity_upgrades.map(
-            upgrade => ({
-                edge_id: upgrade.edge_id,
-                capacity_factor: upgrade.factor
-            })
-        )
+        capacity_upgrades: workspaceSnapshot.capacity_upgrades.map(upgrade => ({
+            edge_id: upgrade.edge_id, capacity_factor: upgrade.factor
+        }))
     };
     $('run').disabled = true;
 
@@ -431,9 +367,7 @@ $('run').addEventListener('click', async () => {
         return;
     }
 
-    const stillCurrent = () =>
-        executionGeneration === networkGeneration &&
-        $('network').value === executionNetworkId;
+    const stillCurrent = () => executionGeneration === networkGeneration && $('network').value === executionNetworkId;
 
     try {
         const executionGeneration = networkGeneration;
@@ -446,33 +380,20 @@ $('run').addEventListener('click', async () => {
             throw new Error("Select a network before running a scenario.");
         }
 
-        const response = await fetch(
-            `/api/v1/networks/${encodeURIComponent(networkId)}/scenarios/detailed-analysis`,
-            {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(payload)
-            }
-        );
+        const response = await fetch(`/api/v1/networks/${encodeURIComponent(networkId)}/scenarios/detailed-analysis`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
 
         const body = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                typeof body.detail === 'string'
-                    ? body.detail
-                    : JSON.stringify(body.detail || body)
-            );
+            throw new Error(typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail || body));
         }
 
         if (!stillCurrent()) return;
 
 
-        if (
-            body.status !== 'completed' ||
-            !body.report_available ||
-            body.analysis?.scenario_kind !== 'capacity_upgrade'
-        ) {
+        if (body.status !== 'completed' || !body.report_available || body.analysis?.scenario_kind !== 'capacity_upgrade') {
             throw new Error('Incomplete capacity analysis response');
         }
 
@@ -480,6 +401,7 @@ $('run').addEventListener('click', async () => {
             networkId,
             scenarioId: body.scenario_id,
             report: body.analysis,
+            workspace: workspaceSnapshot,
             stillCurrent
         });
 
@@ -491,10 +413,7 @@ $('run').addEventListener('click', async () => {
     } finally {
         if (stillCurrent()) {
             $('run').disabled = false;
-            $('run').textContent =
-                $('analysis-type').value === 'link_failure'
-                    ? 'Run failure analysis'
-                    : 'Run simulation';
+            $('run').textContent = $('analysis-type').value === 'link_failure' ? 'Run failure analysis' : 'Run simulation';
         }
     }
 
@@ -505,23 +424,16 @@ $('run').addEventListener('click', async () => {
 $('run').disabled = true;
 loadNetworks();
 
-$('reset-network').addEventListener(
-    'click', resetWorkspace
-);
+$('reset-network').addEventListener('click', resetWorkspace);
 
 
-$('traffic-scale').addEventListener(
-    'input', refreshWorkspaceSummary
-);
+$('traffic-scale').addEventListener('input', refreshWorkspaceSummary);
 
-$('analysis-type').addEventListener(
-    'change', refreshWorkspaceSummary
-);
+$('failed-edge').addEventListener('input', refreshPendingFailureSummary);
 
-$('analysis-type').addEventListener(
-    'change',
-    updateAnalysisMode
-);
+$('analysis-type').addEventListener('change', refreshWorkspaceSummary);
+
+$('analysis-type').addEventListener('change', updateAnalysisMode);
 
 $('import-network').addEventListener('click', async () => {
     const name = $('import-name').value.trim();
@@ -556,18 +468,13 @@ $('import-network').addEventListener('click', async () => {
         data.append('file', file);
 
         const response = await fetch('/api/v1/networks/import', {
-            method: 'POST',
-            body: data
+            method: 'POST', body: data
         });
 
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                typeof result.detail === 'string'
-                    ? result.detail
-                    : `Import failed (HTTP ${response.status})`
-            );
+            throw new Error(typeof result.detail === 'string' ? result.detail : `Import failed (HTTP ${response.status})`);
         }
 
         if (result.status !== 'ready' || !result.network_id) {
@@ -577,29 +484,19 @@ $('import-network').addEventListener('click', async () => {
         await loadNetworks(result.network_id);
 
         if ($('network').value !== result.network_id) {
-            throw new Error(
-                'Imported network could not be activated.'
-            );
+            throw new Error('Imported network could not be activated.');
         }
 
         $('network').dispatchEvent(new Event('change'));
 
-        $('network-info').textContent =
-            `Active network: ${result.name} · ` +
-            `${result.nodes} nodes · ${result.edges} edges`;
+        $('network-info').textContent = `Active network: ${result.name} · ` + `${result.nodes} nodes · ${result.edges} edges`;
 
         $('status').textContent = 'Ready';
-        $('evidence').textContent =
-            `Network ${result.name} imported and selected. ` +
-            'Run an analysis to generate results.';
+        $('evidence').textContent = `Network ${result.name} imported and selected. ` + 'Run an analysis to generate results.';
 
-        $('interpretation').textContent =
-            `The active network is now ${result.name}. ` +
-            'Configure and execute an analysis.';
+        $('interpretation').textContent = `The active network is now ${result.name}. ` + 'Configure and execute an analysis.';
 
-        status.textContent =
-            `Imported ${result.name}: ` +
-            `${result.nodes} nodes, ${result.edges} edges.`;
+        status.textContent = `Imported ${result.name}: ` + `${result.nodes} nodes, ${result.edges} edges.`;
 
         $('import-file').value = '';
 
@@ -624,30 +521,22 @@ const COMPOSITE_OPERATION_LABELS = {
 };
 
 
-const JEYLAN_ANALYSIS_TYPES = new Set([
-    'capacity_upgrade',
-    'link_failure',
-    'n1_resilience',
-    'traffic_growth'
-]);
+const JEYLAN_ANALYSIS_TYPES = new Set(['capacity_upgrade', 'link_failure', 'n1_resilience', 'traffic_growth']);
 
 
 $('jeylan-run-experiment').addEventListener('click', async () => {
     if (jeylanBusy) return;
 
     const networkId = $('network').value;
-    const question =
-        $('jeylan-experiment-question').value.trim();
+    const question = $('jeylan-experiment-question').value.trim();
 
     if (!networkId || $('network').disabled) {
-        $('jeylan-experiment-status').textContent =
-            'Select a registered network first.';
+        $('jeylan-experiment-status').textContent = 'Select a registered network first.';
         return;
     }
 
     if (!question) {
-        $('jeylan-experiment-status').textContent =
-            'Describe the analysis to execute.';
+        $('jeylan-experiment-status').textContent = 'Describe the analysis to execute.';
         return;
     }
 
@@ -655,8 +544,7 @@ $('jeylan-run-experiment').addEventListener('click', async () => {
     try {
         workspace = currentWorkspaceSnapshot();
     } catch (error) {
-        $('jeylan-experiment-status').textContent =
-            error.message;
+        $('jeylan-experiment-status').textContent = error.message;
         return;
     }
 
@@ -664,38 +552,21 @@ $('jeylan-run-experiment').addEventListener('click', async () => {
     const selectedMode = $('analysis-type').value;
     const originalWorkspace = JSON.stringify(workspace);
 
-    const stillCurrent = () =>
-        generation === networkGeneration &&
-        $('network').value === networkId &&
-        $('analysis-type').value === selectedMode;
+    const stillCurrent = () => generation === networkGeneration && $('network').value === networkId && $('analysis-type').value === selectedMode;
 
     jeylanBusy = true;
     $('jeylan-run-experiment').disabled = true;
-    $('jeylan-experiment-status').textContent =
-        'Jeylan is executing a simulated network analysis…';
+    $('jeylan-experiment-status').textContent = 'Jeylan is executing a simulated network analysis…';
 
     try {
-        const response = await fetch(
-            `/api/v1/networks/${encodeURIComponent(networkId)}` +
-            '/assistant/analyses/ask',
-            {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({question, workspace})
-            }
-        );
+        const response = await fetch(`/api/v1/networks/${encodeURIComponent(networkId)}` + '/assistant/analyses/ask', {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question, workspace})
+        });
 
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                typeof result.detail === 'string'
-                    ? result.detail
-                    : JSON.stringify(
-                        result.detail ||
-                        `Analysis failed (HTTP ${response.status})`
-                    )
-            );
+            throw new Error(typeof result.detail === 'string' ? result.detail : JSON.stringify(result.detail || `Analysis failed (HTTP ${response.status})`));
         }
 
 
@@ -704,51 +575,29 @@ $('jeylan-run-experiment').addEventListener('click', async () => {
         if (result.analysis_type === 'composite') {
             validateJeylanCompositeResponse(result, networkId);
 
-            if (
-                JSON.stringify(currentWorkspaceSnapshot()) !==
-                originalWorkspace
-            ) {
-                throw new Error(
-                    'Workspace changed during Jeylan composite execution'
-                );
+            if (JSON.stringify(currentWorkspaceSnapshot()) !== originalWorkspace) {
+                throw new Error('Workspace changed during Jeylan composite execution');
             }
 
             renderJeylanCompositeResult(result);
             renderJeylanAnswer(result.answer, result);
 
-            $('jeylan-experiment-status').textContent =
-                `${result.status === 'completed'
-                    ? 'Completed'
-                    : 'Partially completed'} · ` +
-                `${result.completed_steps.length} steps`;
+            $('jeylan-experiment-status').textContent = `${result.status === 'completed' ? 'Completed' : 'Partially completed'} · ` + `${result.completed_steps.length} steps`;
 
-            $('evidence').textContent =
-                `Jeylan composite investigation · ` +
-                `${result.completed_steps.length} persisted analyses · ` +
-                `Workspace unchanged`;
+            $('evidence').textContent = `Jeylan composite investigation · ` + `${result.completed_steps.length} persisted analyses · ` + `Workspace unchanged`;
 
             return;
         }
 
 // Preserve the existing single-analysis path.
-        if (
-            result.network_id !== networkId ||
-            result.status !== 'completed' ||
-            !JEYLAN_ANALYSIS_TYPES.has(result.analysis_type) ||
-            !JEYLAN_ANALYSIS_ID_PATTERN.test(result.analysis_id) ||
-            result.plan?.kind !== result.analysis_type
-        ) {
+        if (result.network_id !== networkId || result.status !== 'completed' || !JEYLAN_ANALYSIS_TYPES.has(result.analysis_type) || !JEYLAN_ANALYSIS_ID_PATTERN.test(result.analysis_id) || result.plan?.kind !== result.analysis_type) {
             throw new Error('Invalid Jeylan analysis identity');
         }
 
         clearJeylanCompositeResults();
 
 
-        const report = await fetchJeylanAnalysisReport(
-            networkId,
-            result.analysis_type,
-            result.analysis_id
-        );
+        const report = await fetchJeylanAnalysisReport(networkId, result.analysis_type, result.analysis_id);
 
         if (!stillCurrent()) return;
 
@@ -757,16 +606,29 @@ $('jeylan-run-experiment').addEventListener('click', async () => {
         // event that would reset the displayed analysis.
         $('analysis-type').value = result.analysis_type;
 
-        const resultStillCurrent = () =>
-            generation === networkGeneration &&
-            $('network').value === networkId &&
-            $('analysis-type').value === result.analysis_type;
+        const resultStillCurrent = () => generation === networkGeneration && $('network').value === networkId && $('analysis-type').value === result.analysis_type;
 
+        const executedWorkspace = structuredClone(workspace);
+
+        if (result.analysis_type === 'capacity_upgrade') {
+            executedWorkspace.capacity_upgrades.push(
+                ...result.plan.upgrades.map(upgrade => ({
+                    edge_id: upgrade.edge_id,
+                    factor: upgrade.capacity_factor
+                }))
+            );
+        }
+
+        if (result.analysis_type === 'traffic_growth') {
+            executedWorkspace.demand_scale *=
+                result.plan.traffic_multiplier;
+        }
         await displayJeylanAnalysisResult({
             networkId,
             analysisId: result.analysis_id,
             analysisType: result.analysis_type,
             report,
+            workspace: executedWorkspace,
             stillCurrent: resultStillCurrent
         });
 
@@ -776,28 +638,17 @@ $('jeylan-run-experiment').addEventListener('click', async () => {
         // The explanation is displayed alongside the report.
         renderJeylanAnswer(result.answer);
 
-        $('jeylan-experiment-status').textContent =
-            `Completed · ${result.analysis_type} · ` +
-            result.analysis_id;
+        $('jeylan-experiment-status').textContent = `Completed · ${result.analysis_type} · ` + result.analysis_id;
 
         // The editor must not silently acquire the experiment
         // changes. Only the displayed analysis changes.
-        if (
-            JSON.stringify(currentWorkspaceSnapshot()) !==
-            originalWorkspace
-        ) {
-            throw new Error(
-                'Workspace changed during Jeylan analysis'
-            );
+        if (JSON.stringify(currentWorkspaceSnapshot()) !== originalWorkspace) {
+            throw new Error('Workspace changed during Jeylan analysis');
         }
 
     } catch (error) {
-        if (
-            generation === networkGeneration &&
-            $('network').value === networkId
-        ) {
-            $('jeylan-experiment-status').textContent =
-                error.message || 'Jeylan analysis unavailable.';
+        if (generation === networkGeneration && $('network').value === networkId) {
+            $('jeylan-experiment-status').textContent = error.message || 'Jeylan analysis unavailable.';
         }
     } finally {
         jeylanBusy = false;

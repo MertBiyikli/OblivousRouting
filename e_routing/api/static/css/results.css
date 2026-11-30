@@ -2,9 +2,11 @@
 body:not(.topology-view) .workspace {
     display: flex !important;
     flex-direction: column !important;
-    height: calc(100vh - 66px) !important;
+    height: 100% !important;
     min-height: 0 !important;
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
     gap: 0 !important;
     padding: 0 !important;
     background: #fff !important;
@@ -61,14 +63,18 @@ body:not(.topology-view) .stitch-right-kpis .metric span {
 body:not(.topology-view) .stitch-right-graph {
     display: flex !important;
     flex-direction: column !important;
-    flex: 1 1 auto !important;
-    min-height: 190px !important;
+
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
     height: auto !important;
+
     margin: 0 !important;
     padding: 0 !important;
+
     border: 0 !important;
     border-radius: 0 !important;
-    background: #fff !important;
+
+    background: var(--studio-canvas) !important;
     overflow: hidden !important;
 }
 
@@ -89,14 +95,27 @@ body:not(.topology-view) .stitch-right-graph .stitch-right-mesh-toolbar {
 
 body:not(.topology-view) .stitch-right-graph .graph-wrap {
     position: relative !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    height: auto !important;
-    max-height: none !important;
+
+    flex: 0 0 auto !important;
+
+    height: var(--studio-analysis-graph-height) !important;
+    min-height: var(--studio-analysis-graph-height) !important;
+    max-height: var(--studio-analysis-graph-height) !important;
+
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background-color: #fff !important;
+
+    background-color: var(--studio-canvas) !important;
+
+    background-image:
+            radial-gradient(
+                    #dedce0 0.65px,
+                    transparent 0.75px
+            ) !important;
+
+    background-size: 18px 18px !important;
+
     overflow: hidden !important;
 }
 
@@ -139,14 +158,99 @@ body:not(.topology-view) .stitch-right-graph #failure-legend {
     font-size: 9px !important;
 }
 
-body:not(.topology-view) .stitch-right-graph .large-network-analysis {
-    max-height: 85px;
-    overflow-y: auto;
-    flex: 0 0 auto;
+
+/* =====================================================
+   UX-3.4d — Network bottleneck ranking
+   ===================================================== */
+
+body:not(.topology-view) #large-network-analysis {
+    min-width: 0;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: var(--studio-canvas) !important;
+    color: var(--studio-text);
+
+    border: 0 !important;
+    border-bottom: 1px solid var(--studio-border) !important;
+    border-radius: 0 !important;
+
+    max-height: none;
+    overflow: visible;
+
+    box-shadow: none;
 }
 
+#large-network-analysis[hidden] {
+    display: none !important;
+}
+
+.studio-bottleneck-disclosure > summary {
+    padding: 8px 10px;
+
+    background: var(--studio-surface);
+    color: var(--studio-text);
+
+    font: 600 10px/1.4 var(--studio-font-mono);
+
+    cursor: pointer;
+}
+
+.studio-bottleneck-content {
+    padding: 10px 12px;
+}
+
+#large-network-analysis .analysis-heading {
+    margin: 0 0 6px;
+}
+
+#large-network-analysis #topology-mode {
+    color: var(--studio-muted);
+
+    font: 10px/1.4 var(--studio-font-mono);
+}
+
+#large-network-analysis #topology-summary {
+    margin: 0 0 12px;
+
+    color: var(--studio-muted);
+
+    font: 10px/1.5 var(--studio-font-mono);
+}
+
+#large-network-analysis #bottleneck-list {
+    gap: 8px;
+}
+
+#large-network-analysis .bounded-result-list {
+    border: 1px solid var(--studio-border);
+}
+
+#large-network-analysis .bottleneck-row {
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
+    border-radius: 0;
+
+    min-height: 30px;
+    padding: 7px 10px;
+
+    font: 11px/1.4 var(--studio-font-mono);
+}
+
+#large-network-analysis .bottleneck-row:hover {
+    background: var(--studio-surface);
+}
+
+#large-network-analysis .result-browser-pager {
+    margin: 0;
+    padding: 4px 0;
+}
+
+
 body:not(.topology-view) .stitch-right-trace {
-    flex: 0 0 174px;
+    flex: 0 0 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -155,37 +259,17 @@ body:not(.topology-view) .stitch-right-trace {
     overflow: hidden;
 }
 
-body:not(.topology-view) .stitch-right-trace .stitch-trace-heading {
-    flex: 0 0 auto;
-    min-height: 28px;
-    margin: 0 !important;
-    padding: 7px 10px !important;
-    border: 0 !important;
-    border-bottom: 1px solid #e4e1e6;
-    background: #f6f2f7 !important;
-    font: 600 9px/1.3 "JetBrains Mono", monospace !important;
-}
 
-body:not(.topology-view) .stitch-right-trace #evidence {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto !important;
-    margin: 0 !important;
-    padding: 9px 11px !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: #fff !important;
-    font: 10px/1.55 "JetBrains Mono", monospace !important;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
 
 body:not(.topology-view) .stitch-right-details {
     flex: 0 0 auto;
-    max-height: 36vh;
-    overflow: auto;
-    border-top: 1px solid #e4e1e6;
-    background: #fff;
+
+    min-width: 0;
+    max-height: none;
+    overflow: visible;
+
+    border-top: 1px solid var(--studio-border);
+    background: var(--studio-canvas);
 }
 
 body:not(.topology-view) .stitch-right-details > summary {
@@ -201,18 +285,92 @@ body:not(.topology-view) .stitch-secondary-metrics > summary {
     font: 600 9px "JetBrains Mono", monospace;
 }
 
+/* Compact detailed scenario metrics */
+
 body:not(.topology-view) .stitch-secondary-metrics .metrics {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+
     margin: 0 !important;
     gap: 0 !important;
+
+    border-bottom: 1px solid var(--studio-border);
 }
 
 body:not(.topology-view) .stitch-secondary-metrics .metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
     min-width: 0;
-    padding: 9px !important;
+    min-height: 64px;
+
+    margin: 0 !important;
+    padding: 10px 12px !important;
+
+    background: var(--studio-canvas) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--studio-border) !important;
     border-radius: 0 !important;
+
+    box-shadow: none !important;
 }
+
+body:not(.topology-view)
+.stitch-secondary-metrics .metric:last-child {
+    border-right: 0 !important;
+}
+
+body:not(.topology-view)
+.stitch-secondary-metrics .metric .small {
+    color: var(--studio-muted) !important;
+
+    font: 500 10px/1.4 var(--studio-font-mono) !important;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+}
+
+body:not(.topology-view)
+.stitch-secondary-metrics .metric strong {
+    display: block;
+
+    margin: 4px 0 !important;
+
+    color: var(--studio-text) !important;
+
+    font: 600 18px/1.2 var(--studio-font-body) !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+
+    overflow-wrap: anywhere;
+}
+
+body:not(.topology-view)
+.stitch-secondary-metrics .metric span {
+    display: block;
+
+    margin: 0;
+
+    color: var(--studio-muted) !important;
+
+    font: 10px/1.5 var(--studio-font-body) !important;
+
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    body:not(.topology-view)
+    .stitch-secondary-metrics .metric {
+        padding: 8px !important;
+    }
+
+    body:not(.topology-view)
+    .stitch-secondary-metrics .metric strong {
+        font-size: 15px !important;
+    }
+}
+
 
 @media (max-width: 700px) {
     body:not(.topology-view) .workspace {
@@ -228,4 +386,74 @@ body:not(.topology-view) .stitch-secondary-metrics .metric {
     body:not(.topology-view) .stitch-right-trace {
         flex-basis: 190px;
     }
+}
+
+@media (max-width: 700px) {
+    body:not(.topology-view) .workspace {
+        height: auto !important;
+        overflow: visible !important;
+    }
+}
+
+/* UX-1.1a: Scenario result presentation */
+
+#scenario-analysis {
+    padding: 12px;
+    min-width: 0;
+
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
+    border: 0;
+    border-radius: 0;
+
+    font: 11px/1.6 var(--studio-font-mono);
+}
+
+#scenario-analysis[hidden] {
+    display: none !important;
+}
+
+#scenario-analysis > h2 {
+    margin: 0 0 8px;
+    padding-bottom: 8px;
+
+    border-bottom: 1px solid var(--studio-border);
+
+    color: var(--studio-text);
+    font: 600 13px/1.4 var(--studio-font-body);
+}
+
+#scenario-analysis > p {
+    margin: 4px 0;
+
+    color: var(--studio-muted);
+    font: 11px/1.6 var(--studio-font-mono);
+}
+
+body:not(.topology-view) .stitch-right-details {
+    order: 0;
+}
+
+body:not(.topology-view) .stitch-scenario-history {
+    order: 1;
+}
+/* Minimal analysis result provenance */
+
+#displayed-result-provenance {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    margin: 0 !important;
+    padding: 6px 12px !important;
+
+    color: var(--studio-muted) !important;
+    font: 10px/1.5 var(--studio-font-mono);
+}
+
+#displayed-result-provenance[hidden],
+#displayed-result-provenance:empty {
+    display: none !important;
 }

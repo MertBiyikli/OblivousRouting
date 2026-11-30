@@ -1,341 +1,509 @@
-/* F3-I: full-viewport graph explorer sharing the Analysis/Jeylan state. */
-nav .nav-view {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 13px;
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: #8ca0bf;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
+
+/* =====================================================
+   Analysis workspace
+   ===================================================== */
+
+body:not(.topology-view) .workspace {
+    display: flex !important;
+    flex-direction: column !important;
+
+    height: 100% !important;
+    min-height: 0 !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+
+    gap: 0 !important;
+    padding: 0 !important;
+
+    background: var(--studio-canvas) !important;
+    font-family: var(--studio-font-mono);
 }
 
-nav .nav-view.active {
-    color: #fff;
-    border-bottom-color: var(--blue);
-    font-weight: 700;
+
+/* =====================================================
+   Headline metrics
+   ===================================================== */
+
+body:not(.topology-view) .stitch-right-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    order: -2;
+    flex: 0 0 auto;
+    min-height: 64px;
+
+    background: var(--studio-surface);
+    border-bottom: 1px solid var(--studio-border);
 }
 
-nav .nav-view:focus-visible {
-    outline: 2px solid #73c9ff;
-    outline-offset: -4px;
+body:not(.topology-view) .stitch-right-kpis .metric {
+    min-width: 0;
+
+    padding: 8px 11px !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--studio-border) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
 }
 
-.topology-inspector, .topology-jeylan-toggle {
-    display: none;
+body:not(.topology-view) .stitch-right-kpis .metric:last-child {
+    border-right: 0 !important;
 }
 
-body.topology-view {
-    overflow: hidden;
+body:not(.topology-view) .stitch-right-kpis .metric .small {
+    font: 600 8px/1.25 var(--studio-font-mono) !important;
+
+    text-transform: uppercase;
+    letter-spacing: .03em;
+
+    color: var(--studio-muted) !important;
 }
 
-body.topology-view .layout {
+body:not(.topology-view) .stitch-right-kpis .metric strong {
     display: block;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    min-height: 0;
+    margin: 3px 0 1px;
+
+    font: 700 17px/1.1 var(--studio-font-body) !important;
+    color: var(--studio-text) !important;
+
+    font-variant-numeric: tabular-nums;
 }
 
-body.topology-view .layout > .side, body.topology-view .workspace > :not(.graph-panel) {
+body:not(.topology-view) .stitch-right-kpis .metric span {
+    display: block;
+
+    font: 9px/1.3 var(--studio-font-body) !important;
+    color: var(--studio-muted) !important;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   Analysis graph panel
+   ===================================================== */
+
+body:not(.topology-view) .stitch-right-graph {
+    display: flex !important;
+    flex-direction: column !important;
+
+    order: -1;
+    flex: 0 0 auto !important;
+
+    min-height: 0 !important;
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    background: var(--studio-canvas) !important;
+    overflow: hidden !important;
+}
+
+body:not(.topology-view)
+.stitch-right-graph .stitch-graph-original-heading {
     display: none !important;
 }
 
-body.topology-view .workspace {
-    display: block;
+body:not(.topology-view)
+.stitch-right-graph .stitch-right-mesh-toolbar {
+    display: flex !important;
+    align-items: center;
+
+    min-height: 26px;
+    flex: 0 0 auto;
+
+    padding: 4px 9px !important;
+    margin: 0 !important;
+
+    border-bottom: 1px solid var(--studio-border);
+    font-size: 9px !important;
 }
 
-body.topology-view .graph-panel {
-    position: fixed;
-    inset: 66px 0 0;
-    z-index: 5;
-    padding: 0;
+
+/* =====================================================
+   Graph canvas
+   ===================================================== */
+
+body:not(.topology-view) .stitch-right-graph .graph-wrap {
+    position: relative !important;
+
+    flex: 0 0 auto !important;
+
+    height: var(--studio-analysis-graph-height) !important;
+    min-height: var(--studio-analysis-graph-height) !important;
+    max-height: var(--studio-analysis-graph-height) !important;
+
+    margin: 0 !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    background-color: var(--studio-canvas) !important;
+
+    background-image:
+            radial-gradient(
+                    #dedce0 0.65px,
+                    transparent 0.75px
+            ) !important;
+
+    background-size: 18px 18px !important;
+
+    overflow: hidden !important;
+}
+
+body:not(.topology-view) .stitch-right-graph #graph {
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 0 !important;
+    max-height: none !important;
+}
+
+
+/* =====================================================
+   Graph toolbar
+   ===================================================== */
+
+body:not(.topology-view)
+.stitch-right-graph .topology-toolbar {
+    position: absolute !important;
+    z-index: 3;
+
+    right: 10px;
+    top: 34px;
+
+    margin: 0 !important;
+    padding: 2px !important;
+
+    background: var(--studio-canvas) !important;
+    border: 1px solid var(--studio-border) !important;
+}
+
+body:not(.topology-view)
+.stitch-right-graph .topology-toolbar-caption {
+    display: none !important;
+}
+
+body:not(.topology-view)
+.stitch-right-graph .topology-toolbar button {
+    padding: 3px 7px !important;
+    min-height: 23px;
+
+    border-radius: 0 !important;
+    font-size: 10px !important;
+}
+
+
+/* =====================================================
+   Graph annotations
+   ===================================================== */
+
+body:not(.topology-view) .stitch-right-graph .legend,
+body:not(.topology-view) .stitch-right-graph #selected,
+body:not(.topology-view) .stitch-right-graph #failure-legend {
+    flex: 0 0 auto;
+
+    margin: 0 !important;
+    padding: 3px 10px !important;
+
+    background: var(--studio-canvas);
+    color: var(--studio-muted) !important;
+
+    border-top: 1px solid var(--studio-border);
+
+    font: 10px/1.5 var(--studio-font-mono) !important;
+}
+
+body:not(.topology-view)
+.stitch-right-graph .large-network-analysis {
+    max-height: 85px;
+    overflow-y: auto;
+    flex: 0 0 auto;
+}
+
+
+/* =====================================================
+   Detailed analysis results
+   ===================================================== */
+
+body:not(.topology-view) .stitch-right-details {
+    order: 0;
+    flex: 0 0 auto;
+
+    min-width: 0;
+    max-height: none;
+    overflow: visible;
+
+    border-top: 1px solid var(--studio-border);
+    background: var(--studio-canvas);
+}
+
+body:not(.topology-view) .stitch-right-details > summary {
+    padding: 7px 10px;
+
+    cursor: pointer;
+
+    font: 600 9px/1.3 var(--studio-font-mono);
+    color: var(--studio-text);
+
+    background: var(--studio-surface);
+}
+
+body:not(.topology-view) .stitch-secondary-metrics > summary {
+    padding: 8px 10px;
+
+    cursor: pointer;
+
+    font: 600 9px var(--studio-font-mono);
+    color: var(--studio-text);
+}
+
+body:not(.topology-view) .stitch-secondary-metrics .metrics {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    margin: 0 !important;
+    gap: 0 !important;
+}
+
+body:not(.topology-view) .stitch-secondary-metrics .metric {
+    min-width: 0;
+    padding: 9px !important;
+    border-radius: 0 !important;
+}
+
+
+/* =====================================================
+   Scenario-specific result panels
+   ===================================================== */
+
+#scenario-analysis {
+    padding: 12px;
+    min-width: 0;
+
+    background: var(--studio-canvas);
+    color: var(--studio-text);
+
     border: 0;
     border-radius: 0;
-    background: #091626;
+
+    font: 11px/1.6 var(--studio-font-mono);
+}
+
+#scenario-analysis[hidden] {
+    display: none !important;
+}
+
+#scenario-analysis > h2 {
+    margin: 0 0 8px;
+    padding-bottom: 8px;
+
+    border-bottom: 1px solid var(--studio-border);
+
+    color: var(--studio-text);
+    font: 600 13px/1.4 var(--studio-font-body);
+}
+
+#scenario-analysis > p {
+    margin: 4px 0;
+
+    color: var(--studio-muted);
+    font: 11px/1.6 var(--studio-font-mono);
+}
+
+
+/* =====================================================
+   Executed scenarios
+   ===================================================== */
+
+body:not(.topology-view) .stitch-scenario-history {
+    order: 1;
+}
+
+
+/* =====================================================
+   Compact execution log
+   ===================================================== */
+
+body:not(.topology-view) .stitch-right-trace {
+    order: 2;
+    flex: 0 0 auto;
+
+    min-width: 0;
     min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--studio-canvas);
+    border-top: 1px solid var(--studio-border);
+
     overflow: hidden;
 }
 
-body.topology-view .graph-panel > .heading {
-    position: absolute;
-    z-index: 8;
-    left: 50%;
-    top: 13px;
-    transform: translateX(-50%);
-    padding: 8px 14px;
-    border: 1px solid #304760;
-    background: #13243adf;
-    border-radius: 9px;
-    pointer-events: none;
-    max-width: 38%;
+body:not(.topology-view)
+.stitch-right-trace .stitch-trace-heading {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 28px;
+    box-sizing: border-box;
+
+    margin: 0 !important;
+    padding: 7px 10px !important;
+
+    background: var(--studio-surface) !important;
+    color: var(--studio-text) !important;
+
+    border: 0 !important;
+    border-bottom: 1px solid var(--studio-border) !important;
+
+    font: 600 10px/1.4 var(--studio-font-mono) !important;
 }
 
-body.topology-view .graph-panel > .heading h1 {
-    font-size: 14px;
-}
+body:not(.topology-view) .workspace #evidence {
+    flex: 0 0 auto;
 
-body.topology-view .graph-panel > .heading .sub {
-    font-size: 10px;
-}
-
-body.topology-view .graph-wrap {
-    position: absolute;
-    inset: 0;
+    min-width: 0;
     min-height: 0;
-    height: 100%;
-    margin: 0;
-    border-radius: 0;
-    border: 0;
-    z-index: 1;
+    max-height: 160px;
+
+    overflow: auto !important;
+
+    margin: 0 !important;
+    padding: 8px 10px !important;
+
+    background: var(--studio-canvas) !important;
+    color: var(--studio-muted) !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    font: 10px/1.6 var(--studio-font-mono) !important;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
-body.topology-view #graph {
-    width: 100%;
-    height: 100%;
-    display: block;
+
+/* =====================================================
+   Explicit Analysis component order
+   ===================================================== */
+
+body:not(.topology-view)
+.workspace > .stitch-right-kpis {
+    order: -2;
 }
 
-body.topology-view .topology-toolbar {
-    position: absolute;
-    z-index: 9;
-    top: 15px;
-    right: 370px;
-    margin: 0;
-    padding: 7px;
-    border: 1px solid #304760;
-    border-radius: 9px;
-    background: #13243aef;
-    box-shadow: 0 9px 25px #0005;
+body:not(.topology-view)
+.workspace > .stitch-right-graph {
+    order: -1;
 }
 
-body.topology-view .topology-toolbar span {
-    display: none;
+body:not(.topology-view)
+.workspace > .stitch-right-details {
+    order: 0;
 }
 
-body.topology-view .graph-panel > .legend,
-body.topology-view .graph-panel > #failure-legend,
-body.topology-view .graph-panel > #selected {
-    position: absolute;
-    z-index: 7;
-    left: 18px;
-    bottom: 14px;
-    padding: 8px 11px;
-    border: 1px solid #304760;
-    border-radius: 7px;
-    background: #13243aee;
-    margin: 0;
-    max-width: calc(100vw - 420px);
+body:not(.topology-view)
+.workspace > .stitch-scenario-history {
+    order: 1;
 }
 
-body.topology-view .graph-panel > #failure-legend {
-    bottom: 48px;
+body:not(.topology-view)
+.workspace > .stitch-right-trace {
+    order: 2;
 }
 
-body.topology-view .graph-panel > #selected {
-    display: none;
+
+/* =====================================================
+   Responsive layout
+   ===================================================== */
+
+@media (max-width: 700px) {
+    body:not(.topology-view) .workspace {
+        height: auto !important;
+        min-height: 600px !important;
+        overflow: visible !important;
+    }
+
+    body:not(.topology-view) .stitch-right-graph {
+        min-height: 330px !important;
+    }
+}
+/* UX-3.2b: Optional vertex annotations */
+
+svg .studio-topology-node-label {
+    display: none !important;
+}
+
+body.studio-show-node-labels
+#graph .studio-topology-node-label,
+
+body.studio-show-node-labels
+#stitch-baseline-graph .studio-topology-node-label {
+    display: block !important;
+
+    fill: var(--studio-muted);
+
+    font: 10px var(--studio-font-mono);
+
+    pointer-events: none;
+}
+
+
+/* Active graph tools */
+
+#graph-node-label-toggle[aria-pressed="true"],
+#graph-delta-toggle[aria-pressed="true"] {
+    background: var(--studio-surface-active) !important;
+    font-weight: 700 !important;
+}
+
+#graph-delta-toggle:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+/* Delta annotations belong to the Topology view. */
+
+body:not(.topology-view) #graph-delta-toggle {
+    display: none !important;
+}
+
+body.topology-view .layout > .side,
+body.topology-view .workspace > :not(.graph-panel) {
+    display: none !important;
 }
 
 body.topology-view #large-network-analysis {
     display: none !important;
 }
 
-body.topology-view .topology-inspector {
-    position: absolute;
-    z-index: 10;
-    display: block;
-    top: 15px;
-    left: 16px;
-    width: 305px;
-    max-height: calc(100% - 100px);
-    overflow-y: auto;
-    padding: 14px;
-    background: #12233aef;
-    border: 1px solid #315173;
-    border-radius: 12px;
-    box-shadow: 0 15px 40px #0007;
-}
+/* Utilization coloring is not a Topology tool. */
 
-.topology-inspector-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-.topology-inspector-heading button {
-    border: 1px solid #375373;
-    border-radius: 6px;
-    background: #203854;
-    color: #e5eefc;
-    padding: 3px 9px;
-}
-
-.topology-inspector-summary {
-    color: #c7d9ef;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-bottom: 12px;
-}
-
-.topology-inspector label {
-    font-weight: 600;
-}
-
-.topology-search-row {
-    display: flex;
-    gap: 7px;
-}
-
-.topology-search-row input {
-    flex: 1;
-    min-width: 0;
-    padding: 9px;
-    font-size: 12px;
-}
-
-.topology-search-row button {
-    border: 1px solid #355071;
-    background: #24476e;
-    color: #e8edf8;
-    border-radius: 7px;
-    padding: 0 10px;
-}
-
-.topology-hint {
-    color: #9fb5d2;
-    line-height: 1.45;
-    font-size: 11px;
-    margin: 9px 0;
-}
-
-.topology-edge-details {
-    display: grid;
-    gap: 8px;
-    max-height: 300px;
-    overflow-y: auto;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.topology-edge-card {
-    padding: 9px;
-    border: 1px solid #304a69;
-    border-radius: 7px;
-    background: #0d1d31;
-}
-
-.topology-edge-card strong {
-    display: block;
-    margin-bottom: 3px;
-}
-
-.topology-edge-card .muted {
-    font-size: 11px;
-}
-
-.topology-text-button {
-    width: 100%;
-    margin-top: 9px;
-    text-align: left;
-    background: #1c3655;
-    border: 1px solid #355071;
-    border-radius: 7px;
-    color: #d7e8ff;
-    padding: 8px 9px;
-}
-
-body.topology-view .assistant {
-    position: fixed;
-    z-index: 12;
-    top: 77px;
-    right: 14px;
-    width: 335px;
-    height: calc(100vh - 92px);
-    max-height: calc(100vh - 92px);
-    padding: 15px;
-    border-color: #315173;
-    box-shadow: 0 15px 45px #0008;
-}
-
-body.topology-view .topology-jeylan-toggle {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: #193655;
-    border: 1px solid #355071;
-    border-radius: 7px;
-    padding: 8px;
-    color: #e7f1ff;
-    font-weight: 700;
-    margin-bottom: 10px;
-}
-
-body.topology-view .topology-jeylan-toggle span {
-    float: right;
-}
-
-body.topology-view.jeylan-minimized .assistant {
-    height: auto;
-    max-height: none;
-    min-height: 0;
-    padding: 8px;
-    width: 165px;
-}
-
-body.topology-view.jeylan-minimized .assistant > :not(.topology-jeylan-toggle) {
+body.topology-view #graph-utilization-toggle {
     display: none !important;
 }
 
-body.topology-view.jeylan-minimized .topology-toolbar {
-    right: 200px;
-}
-
-body.topology-view.inspector-minimized .topology-inspector {
-    width: 185px;
-}
-
-body.topology-view.inspector-minimized #topology-inspector-body {
-    display: none;
-}
-
-body.topology-view .graph-panel > .heading {
-    display: none;
-}
-
-body.topology-view #graph line.topology-multi-selected {
-    stroke-opacity: 1 !important;
-    stroke-width: 4 !important;
-    filter: drop-shadow(0 0 2px rgba(48, 126, 215, .5));
-}
-
-@media (max-width: 800px) {
-    body.topology-view .assistant {
-        right: 8px;
-        top: 75px;
-        width: min(320px, calc(100vw - 16px));
-        height: calc(100vh - 90px);
-    }
-
-    body.topology-view .topology-inspector {
-        left: 8px;
-        top: 68px;
-        width: min(290px, calc(100vw - 16px));
-    }
-
-    body.topology-view .topology-toolbar {
-        top: 10px;
-        right: 8px;
-    }
-
-    body.topology-view .graph-panel > .legend {
-        left: 8px;
-        max-width: calc(100vw - 16px);
-        flex-wrap: wrap;
-    }
+body:not(.topology-view).studio-show-utilization
+svg .studio-physical-edge {
+    --studio-edge-paint: var(--studio-utilization-color);
 }

@@ -159,9 +159,16 @@ body.topology-view .topology-text-button:hover {
     background: #eaeaea;
 }
 
-/* Collapsed inspector */
-body.topology-view.inspector-minimized .topology-inspector {
-    width: 210px;
+/* Collapsed network inspector */
+
+body.topology-view.inspector-minimized
+#topology-inspector-body {
+    display: none !important;
+}
+
+body.topology-view.inspector-minimized
+#topology-inspector .topology-inspector-heading {
+    border-bottom: none !important;
 }
 
 /* Preserve congestion colors, restyle legend container */

@@ -1,11 +1,21 @@
-    <aside class="panel side stitch-native-side">
-        <div class="stitch-sidebar-scroll">
-            <div class="stitch-analysis-title"><strong>SCENARIO MATRIX &amp; CONVERGENCE SOLVER</strong>
-            </div>
-            <section class="stitch-native-section stitch-native-first">
-                <div class="stitch-native-heading"><span>SELECT SCENARIO MATRIX</span><span>4 TYPES AVAILABLE</span>
-                </div>
-                <label class="stitch-native-label" for="analysis-type">SCENARIO ARCHETYPE</label><select
+<aside class="panel side stitch-native-side">
+    <div class="stitch-sidebar-scroll">
+
+        <details class="stitch-native-section stitch-native-first"
+                 id="scenario-matrix-disclosure"
+                 open>
+
+            <summary class="stitch-native-heading">
+                <span>SELECT SCENARIO MATRIX</span>
+                <span>4 TYPES AVAILABLE</span>
+            </summary>
+
+            <div class="scenario-matrix-content">
+
+                <label class="stitch-native-label" for="analysis-type">
+                    SCENARIO ARCHETYPE
+                </label>
+            <select
                     id="analysis-type">
                 <option value="capacity_upgrade">
                     Capacity Planning
@@ -37,8 +47,9 @@
                         </div>
                     </div>
                     <div class="stitch-native-upgrade-row">
-                        <div class="result-info" id="upgrades">Applied upgrades: none</div>
-                        <button class="secondary" id="add" type="button">Add capacity upgrade</button>
+                        <button class="secondary" id="add" type="button">
+                            + Add capacity upgrade
+                        </button>
                     </div>
                     <div class="help stitch-native-help">
                     </div>
@@ -79,43 +90,97 @@
                             Add commodity override
                         </button>
                     </div>
-                    <div class="result-info" id="traffic-overrides">
-                        Commodity overrides: none
-                    </div>
-                </div>
-            </section>
-            <section class="stitch-native-section stitch-native-second">
+                </div> <!-- Existing final scenario configuration -->
+
+            </div> <!-- scenario-matrix-content -->
+
+        </details>
+
+        <section class="stitch-native-section stitch-native-second">
                 <details class="stitch-parameter-disclosure" id="stitch-parameter-disclosure">
                     <summary>PARAMETER SPECIFICATION <span>EXPAND FULL CONFIGURATION</span></summary>
                     <div class="stitch-parameter-content">
                         <details class="stitch-workspace-disclosure">
+
                             <summary>
-                                <span>ACTIVE WORKSPACE CONFIGURATION</span>
-                                <span class="stitch-workspace-expand">VIEW DETAILS</span>
+                                <span>ACTIVE WORKSPACE</span>
+                                <span class="stitch-workspace-expand">
+            VIEW DETAILS
+        </span>
                             </summary>
-                            <div
-                                    aria-live="polite"
-                                    class="result-info"
-                                    id="workspace-summary"
-                            >
+
+                            <div aria-live="polite"
+                                 class="result-info"
+                                 id="workspace-summary">
                                 Original network · No modifications
                             </div>
+
+                            <div class="workspace-configuration-details">
+
+                                <!-- Capacity configuration -->
+
+                                <section class="workspace-configuration-group">
+                                    <h4>CAPACITY CONFIGURATION</h4>
+
+                                    <div aria-live="polite"
+                                         class="result-info"
+                                         id="upgrades">
+                                        Applied upgrades: none
+                                    </div>
+                                </section>
+
+
+                                <!-- Traffic configuration -->
+
+                                <section class="workspace-configuration-group">
+                                    <h4>TRAFFIC CONFIGURATION</h4>
+
+                                    <div class="workspace-config-row">
+                                        <span>Global multiplier</span>
+
+                                        <strong id="workspace-demand-scale">
+                                            ×1.0
+                                        </strong>
+                                    </div>
+
+                                    <div class="workspace-config-label">
+                                        Commodity overrides
+                                    </div>
+
+                                    <div aria-live="polite"
+                                         class="result-info"
+                                         id="traffic-overrides">
+                                        Commodity overrides: none
+                                    </div>
+                                </section>
+
+
+                                <!-- Scenario-specific failure configuration -->
+
+                                <section class="workspace-configuration-group"
+                                         id="workspace-failure-config"
+                                         hidden>
+
+                                    <h4>LINK FAILURE CONFIGURATION</h4>
+
+                                    <div class="workspace-config-row">
+                                        <span>Pending failure</span>
+
+                                        <strong id="workspace-failed-edge">
+                                            None selected
+                                        </strong>
+                                    </div>
+
+                                    <div class="workspace-config-help">
+                                        Applied only when Link Failure is executed.
+                                    </div>
+                                </section>
+
+                            </div>
+
                         </details>
 
-                        <section class="stitch-commodity-inspector">
-                            <div class="stitch-native-subhead">COMMODITY FLOW INSPECTOR <span>GRAPH OVERLAY</span></div>
-                            <div class="stitch-commodity-inputs">
-                                <label>Source vertex<input id="flow-source" min="0" placeholder="Source ID" step="1"
-                                                           type="number"/></label>
-                                <label>Target vertex<input id="flow-target" min="0" placeholder="Target ID" step="1"
-                                                           type="number"/></label>
-                                <button id="flow-visualize" type="button">SHOW PAIR</button>
-                                <button id="flow-clear" type="button">CLEAR</button>
-                            </div>
-                            <div aria-live="polite" class="stitch-flow-status" id="flow-pair-status">Select a commodity
-                                pair to highlight its endpoints on the topology.
-                            </div>
-                        </section>
+
                         <div class="field" id="execution-mode-config">
                             <label for="execution-mode">Execution mode</label>
                             <select id="execution-mode">
@@ -172,18 +237,67 @@
                                         </div>
                                     </div>
                                 </details>
-                                <div class="field" id="workspace-panel">
-                                    <div class="small">Active network workspace</div>
-                                    <button class="secondary" id="reset-network" type="button">
-                                        Reset Network
-                                    </button>
-                                </div>
                             </div>
                         </details>
                     </div>
                 </details>
+
+                <details class="stitch-commodity-disclosure">
+
+                    <summary>
+                        COMMODITY FLOW INSPECTOR
+                    </summary>
+
+                    <section class="stitch-commodity-inspector">
+
+                        <div class="stitch-commodity-inputs">
+
+                            <label>
+                                Source vertex
+                                <input id="flow-source"
+                                       min="0"
+                                       placeholder="Source ID"
+                                       step="1"
+                                       type="number"/>
+                            </label>
+
+                            <label>
+                                Target vertex
+                                <input id="flow-target"
+                                       min="0"
+                                       placeholder="Target ID"
+                                       step="1"
+                                       type="number"/>
+                            </label>
+
+                            <button id="flow-visualize"
+                                    type="button">
+                                SHOW PAIR
+                            </button>
+
+                            <button id="flow-clear"
+                                    type="button">
+                                CLEAR
+                            </button>
+
+                        </div>
+
+                        <div aria-live="polite"
+                             class="stitch-flow-status"
+                             id="flow-pair-status">
+
+                            Select a commodity pair to highlight
+                            its endpoints on the topology.
+
+                        </div>
+
+                    </section>
+
+                </details>
+
             </section>
-            <div class="analysis-run-footer">
+
+        <div class="analysis-run-footer">
                 <div class="stitch-run-queue"></div>
                 <button class="primary" id="run" type="button">
                     ▷   EXECUTE SIMULATION
@@ -205,5 +319,8 @@
                         Analysis workspace.</p>
                 </div>
             </details>
+        </div>
+        <div id="jeylan-analysis-dock"
+             class="jeylan-analysis-dock">
         </div>
     </aside>

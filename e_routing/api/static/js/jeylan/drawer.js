@@ -8,21 +8,13 @@ function setJeylanMode(mode) {
     $('jeylan-read-panel').hidden = !ask;
     $('jeylan-experiment-panel').hidden = ask;
 
-    $('jeylan-mode-ask').classList.toggle(
-        'active', ask
-    );
+    $('jeylan-mode-ask').classList.toggle('active', ask);
 
-    $('jeylan-mode-experiment').classList.toggle(
-        'active', !ask
-    );
+    $('jeylan-mode-experiment').classList.toggle('active', !ask);
 
-    $('jeylan-mode-ask').setAttribute(
-        'aria-pressed', String(ask)
-    );
+    $('jeylan-mode-ask').setAttribute('aria-pressed', String(ask));
 
-    $('jeylan-mode-experiment').setAttribute(
-        'aria-pressed', String(!ask)
-    );
+    $('jeylan-mode-experiment').setAttribute('aria-pressed', String(!ask));
 }
 
 function setJeylanOpen(open, {focus = false} = {}) {
@@ -46,5 +38,27 @@ function setJeylanOpen(open, {focus = false} = {}) {
         } else {
             launcher.focus();
         }
+    }
+}
+
+/**
+ * Reuse the same Jeylan component across Studio views.
+ *
+ * Analysis: docked below simulation controls.
+ * Topology / History: floating assistant.
+ */
+function syncJeylanPlacement(view) {
+    const panel = $('jeylan-panel');
+    const launcher = $('jeylan-launcher');
+    const dock = $('jeylan-analysis-dock');
+
+    const target = view === 'analysis' ? dock : document.body;
+
+    if (launcher.parentElement !== target) {
+        target.appendChild(launcher);
+    }
+
+    if (panel.parentElement !== target) {
+        target.appendChild(panel);
     }
 }
